@@ -18,14 +18,14 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
 class LoginForm(FlaskForm):
-    email = StringField("Email", validators=[DataRequired(), Email(), Length(max=255)])
+    email = StringField("Email", validators=[DataRequired(), Email(check_deliverability=False), Length(max=255)])
     password = PasswordField("Password", validators=[DataRequired(), Length(min=1, max=128)])
     remember = BooleanField("Keep me signed in")
 
 
 class RegisterForm(FlaskForm):
     full_name = StringField("Full Name", validators=[DataRequired(), Length(min=2, max=150)])
-    email = StringField("Email", validators=[DataRequired(), Email(), Length(max=255)])
+    email = StringField("Email", validators=[DataRequired(), Email(check_deliverability=False), Length(max=255)])
     password = PasswordField(
         "Password",
         validators=[DataRequired(), Length(min=8, max=128)],

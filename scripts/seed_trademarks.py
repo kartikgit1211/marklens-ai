@@ -94,13 +94,13 @@ def seed_sample_data(use_pretrained_encoder: bool = False) -> dict[str, int]:
             db.session.add(tm)
             created_tm += 1
 
-    if User.query.filter_by(email="demo.user@marklens.local").first() is None:
-        u = User(email="demo.user@marklens.local", full_name="Demo Analyst", role="USER")
+    if User.query.filter_by(email="demo.user@marklens.ai").first() is None:
+        u = User(email="demo.user@marklens.ai", full_name="Demo Analyst", role="USER")
         u.set_password("DemoUser123!")
         db.session.add(u)
 
-    if User.query.filter_by(email="demo.admin@marklens.local").first() is None:
-        a = User(email="demo.admin@marklens.local", full_name="Demo Admin", role="ADMIN")
+    if User.query.filter_by(email="demo.admin@marklens.ai").first() is None:
+        a = User(email="demo.admin@marklens.ai", full_name="Demo Admin", role="ADMIN")
         a.set_password("DemoAdmin123!")
         db.session.add(a)
 
