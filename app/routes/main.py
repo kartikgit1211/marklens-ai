@@ -23,6 +23,7 @@ from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField
 from wtforms.validators import Length, Optional
 
+from ai.ocr.text_matcher import SUPPORTED_OCR_LANGUAGES, normalize_ocr_language
 from app.extensions import db, limiter
 from app.models import DetectionHistory, DetectionResult, SimilarityResult, Trademark, UploadedImage
 from app.services.audit_service import log_event
@@ -49,6 +50,12 @@ class UploadAnalysisForm(FlaskForm):
     target_nice_classes = StringField(
         "Nice Classes (Optional, comma-separated 1-45)",
         validators=[Optional(), Length(max=80)],
+    )
+    ocr_language = SelectField(
+        "OCR Script / Language",
+        choices=[(k, v) for k, v in SUPPORTED_OCR_LANGUAGES.items()],
+        default="auto",
+        validators=[Optional()],
     )
 
 
@@ -159,6 +166,7 @@ def upload():
             height=saved.height,
             target_category=(form.target_category.data or "").strip() or None,
             target_nice_classes=(form.target_nice_classes.data or "").strip() or None,
+            ocr_language=normalize_ocr_language(form.ocr_language.data),
         )
         db.session.add(upload_row)
         db.session.flush()

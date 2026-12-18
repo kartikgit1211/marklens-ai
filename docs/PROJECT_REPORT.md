@@ -235,7 +235,22 @@ sequenceDiagram
 - **Achievable Server Throughput Ceiling:** `96.3 FPS` (comfortably exceeds throttled client capture rates of `2`–`5` FPS)
 - **Limitations:** Real-time frame detection evaluates visual Stage A + Stage B similarity without live OCR extraction per frame to avoid spiking CPU latency above `200 ms`; full OCR + Nice-class scoring runs when the user clicks **Save analysis**. Browser `getUserMedia` camera UI is tested visually/manually in browsers while Flask route guards, ephemeral non-persistence, rate limits, oversized frame `413` rejection, and single in-flight drop locks are covered automatically by `tests/test_webcam_8b.py`.
 
-### 12.6 Software Quality & Test Summary
+### 12.6 Phase 8C Stretch — Non-Latin Script OCR (Devanagari Hindi & Marathi)
+
+*Evaluated via `python -m evaluation.eval_multilingual_ocr` using `EasyOCR` (`en`, `hi`, `mr`) over `12` labelled synthetic wordmark fixtures (`data/ocr_testset/labels.json`, `Nirmala.ttc` / `Arial`, `raqm_shaping_available = false`) across `5` conditions (`clean`, `blur_3x3`, `blur_7x7`, `rotate_10deg`, `rotate_25deg` = `60` test crops total; full JSON in `docs/OCR_MULTILINGUAL_RESULTS.json`):*
+
+| Language / Script (`20` crops each) | Overall Char Accuracy | Overall Word Accuracy | `clean` / `blur_3x3` / `blur_7x7` / `rotate_10deg` | `rotate_25deg` |
+|---|---|---|---|---|
+| **English (`en`, Latin)** | `1.00` | `1.00` | `1.00` / `1.00` (all 4) | `1.00` / `1.00` |
+| **Hindi (`hi`, Devanagari)** | **`0.90`** | **`0.90`** | `1.00` / `1.00` (all 4) | **`0.50` / `0.50`** |
+| **Marathi (`mr`, Devanagari)** | `1.00` | `1.00` | `1.00` / `1.00` (all 4) | `1.00` / `1.00` |
+
+**Phonetic Matching Boundaries & Honest Limits:**
+- **Where fuzzy + phonetic runs:** Latin (`en`) pairs use `0.65 * rapidfuzz + 0.35 * Metaphone`.
+- **Why Metaphone is disabled for Devanagari:** `jellyfish.metaphone` strips non-ASCII characters and cannot encode Devanagari phonology; disabling Metaphone on non-Latin strings lets normalized Unicode Devanagari matches score `1.00` via `rapidfuzz.fuzz.token_set_ratio` instead of capping at `0.65`. Cross-script transliteration (e.g., `"Bharat"` vs `"भारत"`) is unsupported without an external transliteration model.
+- **Rotation & Shaping Failures:** Under `rotate_25deg`, Hindi EasyOCR failed completely (`0.0` acc) on `"तेजस"` (`">3<"`) and `"नमन"` (`"^?^"`) where the horizontal *shirorekha* top-bar tilted diagonally; additionally `PIL.features.check("raqm") == False` means complex multi-consonant Devanagari conjunct ligatures are not evaluated in this synthetic fixture set.
+
+### 12.7 Software Quality & Test Summary
 - **Ruff (`ruff check .`):** `0` errors across all source and test files.
 - **Pytest (`pytest -v`):** Verified cleanly across models, Argon2id, privilege escalation prevention, CSRF, user isolation, magic-byte/EXIF upload stripping, zero-Flask-in-`ai/` rule, DEMO MODE UI/PDF banners, side-by-side comparison, Admin CRUD, honest benchmark computation, and Phase 8A Triplet split/rebuild checks.
 
@@ -245,7 +260,7 @@ sequenceDiagram
 
 - **Trademark Law Context (Non-Legal Educational Background):** In trademark examination globally, likelihood of confusion balances visual appearance, phonetic/aural similarity, conceptual meaning, and overlap in registered goods/services (e.g., WIPO Nice Classes 1–45). MARKLENS AI models the technical visual, phonetic, and class overlap dimensions as quantitative **technical indicators only** — final legal clearance depends on distinctiveness, prior use, market channels, and statutory exceptions assessed by trademark counsel.
 - **Threat Mitigations:** Magic-byte validation + Pillow re-encoding neutralises polyglot/EXIF payloads; UUID filenames prevent path traversal; Argon2id resists GPU brute-forcing; Flask-WTF & Flask-Limiter mitigate CSRF and credential stuffing; strict ownership checks (`upload.user_id == current_user.id or current_user.is_admin`) stop IDOR attacks.
-- **Known Limitations:** Without a downloaded external logo dataset and GPU fine-tuning run, Stage A operates in `DEMO MODE` contour fallback; small stylized wordmarks inside complex backgrounds may produce noisy OCR; non-Latin scripts are out of scope in v1.
+- **Known Limitations:** Without a downloaded external logo dataset and GPU fine-tuning run, Stage A operates in `DEMO MODE` contour fallback; small stylized wordmarks inside complex backgrounds may produce noisy OCR; non-Latin support covers Devanagari (Hindi/Marathi) using EasyOCR without cross-script Romanization transliteration or `libraqm` conjunct ligature shaping.
 
 ---
 

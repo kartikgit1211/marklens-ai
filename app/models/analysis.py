@@ -27,6 +27,7 @@ class UploadedImage(db.Model):
     height: Mapped[int] = mapped_column(Integer, nullable=False)
     target_category: Mapped[str | None] = mapped_column(String(80), nullable=True)
     target_nice_classes: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    ocr_language: Mapped[str] = mapped_column(String(20), default="auto", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
@@ -61,6 +62,7 @@ class DetectionResult(db.Model):
     predicted_brand: Mapped[str] = mapped_column(String(180), default="Unknown brand", nullable=False)
     identification_confidence: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     ocr_text: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    ocr_script: Mapped[str | None] = mapped_column(String(30), nullable=True)
     is_demo_output: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False

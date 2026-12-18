@@ -67,6 +67,7 @@
               <span class="badge text-bg-dark border border-secondary">ID Match: {{ (det.identification_confidence * 100)|round(1) }}%</span>
               {% if det.ocr_text %}
                 <span class="badge text-bg-primary">OCR: "{{ det.ocr_text }}"</span>
+                {% if det.ocr_script %}<span class="badge text-bg-info text-dark">Script: {{ det.ocr_script|capitalize }}</span>{% endif %}
               {% else %}
                 <span class="badge text-bg-secondary">OCR: None</span>
               {% endif %}

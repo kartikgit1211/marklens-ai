@@ -14,7 +14,10 @@ from PIL import Image
 from ai.detection.detector import detect_logos, is_detector_trained
 from ai.embeddings.encoder import bytes_to_vector, encode_logo_image, vector_to_bytes
 from ai.embeddings.index import TrademarkVectorIndex, identify_brand
-from ai.ocr.text_matcher import compute_text_similarity, extract_logo_text
+from ai.ocr.text_matcher import (
+    compute_text_similarity,
+    extract_logo_text_with_script,
+)
 from ai.scoring.scorer import nice_classes_for_category, score_candidate_matches
 from app.extensions import db
 from app.models import (
@@ -224,9 +227,12 @@ def run_analysis_pipeline(uploaded_image: UploadedImage, image_abs_path: Path) -
     highest_combined_score = 0.0
     top_brands_summary: list[str] = []
 
+    ocr_lang = getattr(uploaded_image, "ocr_language", "auto") or "auto"
     for det in detections:
         crop_rel_path = save_crop_image(det.crop_rgb, current_app.instance_path)
-        ocr_text = extract_logo_text(det.crop_rgb, use_easyocr=use_easyocr)
+        ocr_text, ocr_script = extract_logo_text_with_script(
+            det.crop_rgb, use_easyocr=use_easyocr, ocr_lang=ocr_lang
+        )
         query_vec, _encoder_mode = encode_logo_image(
             det.crop_rgb,
             model_name=clip_model,
@@ -276,6 +282,7 @@ def run_analysis_pipeline(uploaded_image: UploadedImage, image_abs_path: Path) -
             predicted_brand=predicted_brand,
             identification_confidence=id_conf,
             ocr_text=ocr_text or None,
+            ocr_script=ocr_script if ocr_text else None,
             is_demo_output=det.is_demo_output,
         )
         db.session.add(det_row)

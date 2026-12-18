@@ -34,14 +34,19 @@
         </div>
 
         <div class="row g-3 mb-3">
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <label class="form-label" for="target_category">{{ form.target_category.label.text }}</label>
             {{ form.target_category(class="form-select", id="target_category") }}
           </div>
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <label class="form-label" for="target_nice_classes">{{ form.target_nice_classes.label.text }}</label>
             {{ form.target_nice_classes(class="form-control", id="target_nice_classes", placeholder="e.g. 9, 42") }}
-            <div class="form-text text-muted-ml">Leave blank to auto-derive Nice classes from the selected category.</div>
+            <div class="form-text text-muted-ml">Leave blank to auto-derive Nice classes.</div>
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label" for="ocr_language">{{ form.ocr_language.label.text }}</label>
+            {{ form.ocr_language(class="form-select", id="ocr_language") }}
+            <div class="form-text text-muted-ml">Supports Latin &amp; Devanagari (Hindi/Marathi).</div>
           </div>
         </div>
 

@@ -1,0 +1,762 @@
+{
+  "evaluated_at": "2026-12-18T10:35:42.084581+00:00",
+  "use_easyocr": true,
+  "raqm_shaping_available": false,
+  "testset_source": "Synthetic labelled fixtures (data/ocr_testset/labels.json)",
+  "by_language_script": {
+    "en_latin": {
+      "samples": 20,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi_devanagari": {
+      "samples": 20,
+      "char_accuracy": 0.9,
+      "word_accuracy": 0.9
+    },
+    "mr_devanagari": {
+      "samples": 20,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    }
+  },
+  "by_language_and_transform": {
+    "en:clean": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "en:blur_3x3": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "en:blur_7x7": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "en:rotate_10deg": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "en:rotate_25deg": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi:clean": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi:blur_3x3": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi:blur_7x7": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi:rotate_10deg": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "hi:rotate_25deg": {
+      "samples": 4,
+      "char_accuracy": 0.5,
+      "word_accuracy": 0.5
+    },
+    "mr:clean": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "mr:blur_3x3": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "mr:blur_7x7": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "mr:rotate_10deg": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    "mr:rotate_25deg": {
+      "samples": 4,
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    }
+  },
+  "samples": [
+    {
+      "id": "en_01",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "clean",
+      "ground_truth": "APEXVOLT",
+      "predicted": "APEXVOLT",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_01",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_3x3",
+      "ground_truth": "APEXVOLT",
+      "predicted": "APEXVOLT",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_01",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_7x7",
+      "ground_truth": "APEXVOLT",
+      "predicted": "APEXVOLT",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_01",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_10deg",
+      "ground_truth": "APEXVOLT",
+      "predicted": "APEXVOLT",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_01",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_25deg",
+      "ground_truth": "APEXVOLT",
+      "predicted": "APEXVOLT",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "clean",
+      "ground_truth": "NOVALENS",
+      "predicted": "NOVALENS",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_3x3",
+      "ground_truth": "NOVALENS",
+      "predicted": "NOVALENS",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_7x7",
+      "ground_truth": "NOVALENS",
+      "predicted": "NOVALENS",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_10deg",
+      "ground_truth": "NOVALENS",
+      "predicted": "NOVALENS",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_02",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_25deg",
+      "ground_truth": "NOVALENS",
+      "predicted": "NOVALENS",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "clean",
+      "ground_truth": "QUANTUM",
+      "predicted": "QUANTUM",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_3x3",
+      "ground_truth": "QUANTUM",
+      "predicted": "QUANTUM",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_7x7",
+      "ground_truth": "QUANTUM",
+      "predicted": "QUANTUM",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_10deg",
+      "ground_truth": "QUANTUM",
+      "predicted": "QUANTUM",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_03",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_25deg",
+      "ground_truth": "QUANTUM",
+      "predicted": "QUANTUM",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "clean",
+      "ground_truth": "ZENITH",
+      "predicted": "ZENITH",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_3x3",
+      "ground_truth": "ZENITH",
+      "predicted": "ZENITH",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "blur_7x7",
+      "ground_truth": "ZENITH",
+      "predicted": "ZENITH",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_10deg",
+      "ground_truth": "ZENITH",
+      "predicted": "ZENITH",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "en_04",
+      "lang": "en",
+      "expected_script": "latin",
+      "predicted_script": "latin",
+      "transform": "rotate_25deg",
+      "ground_truth": "ZENITH",
+      "predicted": "ZENITH",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "भारत",
+      "predicted": "भारत",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "भारत",
+      "predicted": "भारत",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "भारत",
+      "predicted": "भारत",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "भारत",
+      "predicted": "भारत",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_01",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "भारत",
+      "predicted": "भारत",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "कमल",
+      "predicted": "कमल",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "कमल",
+      "predicted": "कमल",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "कमल",
+      "predicted": "कमल",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "कमल",
+      "predicted": "कमल",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_02",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "कमल",
+      "predicted": "कमल",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "तेजस",
+      "predicted": "तेजस",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "तेजस",
+      "predicted": "तेजस",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "तेजस",
+      "predicted": "तेजस",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "तेजस",
+      "predicted": "तेजस",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_03",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "unknown",
+      "transform": "rotate_25deg",
+      "ground_truth": "तेजस",
+      "predicted": ">3<",
+      "char_accuracy": 0.0,
+      "word_accuracy": 0.0
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "नमन",
+      "predicted": "नमन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "नमन",
+      "predicted": "नमन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "नमन",
+      "predicted": "नमन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "नमन",
+      "predicted": "नमन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "hi_04",
+      "lang": "hi",
+      "expected_script": "devanagari",
+      "predicted_script": "unknown",
+      "transform": "rotate_25deg",
+      "ground_truth": "नमन",
+      "predicted": "^?^",
+      "char_accuracy": 0.0,
+      "word_accuracy": 0.0
+    },
+    {
+      "id": "mr_01",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "मराठी",
+      "predicted": "मराठी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_01",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "मराठी",
+      "predicted": "मराठी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_01",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "मराठी",
+      "predicted": "मराठी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_01",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "मराठी",
+      "predicted": "मराठी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_01",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "मराठी",
+      "predicted": "मराठी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_02",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "सहकारी",
+      "predicted": "सहकारी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_02",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "सहकारी",
+      "predicted": "सहकारी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_02",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "सहकारी",
+      "predicted": "सहकारी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_02",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "सहकारी",
+      "predicted": "सहकारी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_02",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "सहकारी",
+      "predicted": "सहकारी",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_03",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "पावन",
+      "predicted": "पावन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_03",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "पावन",
+      "predicted": "पावन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_03",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "पावन",
+      "predicted": "पावन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_03",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "पावन",
+      "predicted": "पावन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_03",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "पावन",
+      "predicted": "पावन",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_04",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "clean",
+      "ground_truth": "सागर",
+      "predicted": "सागर",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_04",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_3x3",
+      "ground_truth": "सागर",
+      "predicted": "सागर",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_04",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "blur_7x7",
+      "ground_truth": "सागर",
+      "predicted": "सागर",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_04",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_10deg",
+      "ground_truth": "सागर",
+      "predicted": "सागर",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    },
+    {
+      "id": "mr_04",
+      "lang": "mr",
+      "expected_script": "devanagari",
+      "predicted_script": "devanagari",
+      "transform": "rotate_25deg",
+      "ground_truth": "सागर",
+      "predicted": "सागर",
+      "char_accuracy": 1.0,
+      "word_accuracy": 1.0
+    }
+  ]
+}
