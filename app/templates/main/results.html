@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Analysis Results — {{ upload.original_filename }}{% endblock %}
+{% block content %}
+<div class="disclaimer-strip mb-4 d-flex align-items-center gap-2" role="note">
+  <i class="bi bi-shield-exclamation fs-5"></i>
+  <div>{{ legal_disclaimer }}</div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Results: {{ upload.original_filename }}</h1>
+    <div class="small text-muted-ml">
+      Uploaded {{ upload.created_at.strftime('%Y-%m-%d %H:%M UTC') }} &middot;
+      {{ upload.width }} &times; {{ upload.height }} px &middot;
+      Category: {{ upload.target_category or 'Unspecified' }}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-info fw-semibold" href="{{ url_for('main.download_pdf_report', upload_id=upload.id) }}">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF report
+    </a>
+    {% if upload.detections and upload.detections[0].similarity_matches %}
+    <a class="btn btn-outline-light" href="{{ url_for('main.compare_pair', detection_id=upload.detections[0].id, trademark_id=upload.detections[0].similarity_matches[0].trademark_id) }}">
+      <i class="bi bi-intersect me-1"></i> Compare side by side
+    </a>
+    {% endif %}
+    <form method="post" action="{{ url_for('main.delete_upload', upload_id=upload.id) }}" onsubmit="return confirm('Delete this upload and all detection results?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Detection Visual Panel -->
+  <div class="col-12 col-lg-5">
+    <div class="ml-card panel-detection h-100">
+      <h2 class="h5 mb-3"><i class="bi bi-bounding-box text-info me-2"></i>Stage A Localised Regions</h2>
+      {% set boxes_json = [] %}
+      {% for d in upload.detections %}
+        {% set _ = boxes_json.append({'x1': d.bbox_x1, 'y1': d.bbox_y1, 'x2': d.bbox_x2, 'y2': d.bbox_y2, 'brand': d.predicted_brand, 'conf': d.detection_confidence}) %}
+      {% endfor %}
+      <div class="canvas-stage mb-3" data-detection-canvas data-boxes='{{ boxes_json|tojson }}'>
+        <img src="{{ url_for('main.serve_uploaded_image', upload_id=upload.id) }}" alt="Uploaded image with detected bounding boxes">
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="small text-muted-ml">
+        Detected <strong>{{ upload.detections|length }}</strong> candidate logo region(s).
+        {% if runtime_mode.demo_mode or (upload.detections and upload.detections[0].is_demo_output) %}
+        <span class="badge text-bg-warning ms-1">SAMPLE / DEMO MODE OUTPUT</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranked Similarity Matches Panel -->
+  <div class="col-12 col-lg-7">
+    {% for det in upload.detections %}
+    <div class="ml-card panel-matches mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ url_for('main.serve_detection_crop', detection_id=det.id) }}" alt="Cropped logo {{ det.logo_index + 1 }}" style="width:68px;height:68px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;">
+          <div>
+            <h2 class="h5 mb-1">Logo #{{ det.logo_index + 1 }} &mdash; {{ det.predicted_brand }}</h2>
+            <div class="d-flex flex-wrap gap-2 small">
+              <span class="badge text-bg-dark border border-info">Detector: {{ (det.detection_confidence * 100)|round(1) }}%</span>
+              <span class="badge text-bg-dark border border-secondary">ID Match: {{ (det.identification_confidence * 100)|round(1) }}%</span>
+              {% if det.ocr_text %}
+                <span class="badge text-bg-primary">OCR: "{{ det.ocr_text }}"</span>
+              {% else %}
+                <span class="badge text-bg-secondary">OCR: None</span>
+              {% endif %}
+              {% if det.is_demo_output %}
+                <span class="badge text-bg-warning">SAMPLE FALLBACK</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if det.similarity_matches %}
+      <h3 class="h6 text-muted-ml mb-2">Top-5 Trademark Matches</h3>
+      <div class="d-flex flex-column gap-3">
+        {% for sim in det.similarity_matches %}
+        <div class="p-3 rounded-3" style="background: var(--bg-elevated); border: 1px solid var(--border-card);">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <img src="{{ url_for('trademarks.trademark_image', tm_id=sim.trademark.id) }}" alt="{{ sim.trademark.brand_name }} placeholder mark" style="width:38px;height:38px;object-fit:contain;background:#fff;border-radius:8px;padding:2px;">
+              <div>
+                <div class="fw-bold">
+                  #{{ sim.rank }} {{ sim.trademark.brand_name }}
+                  {% if sim.trademark.is_sample %}<span class="badge text-bg-warning ms-1">SYNTHETIC</span>{% endif %}
+                  {% if sim.is_duplicate_flag %}<span class="badge text-bg-danger ms-1">Near-Duplicate</span>{% endif %}
+                </div>
+                <div class="small text-muted-ml">
+                  {{ sim.trademark.registration_number }} &middot; {{ sim.trademark.category }} &middot; Nice Cl. {{ sim.trademark.nice_classes }}
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              {% if sim.band == 'Low' %}
+                <span class="sim-pill sim-pill-low">Low {{ (sim.combined_score * 100)|round(1) }}%</span>
+              {% elif sim.band == 'Moderate' %}
+                <span class="sim-pill sim-pill-moderate">Moderate {{ (sim.combined_score * 100)|round(1) }}%</span>
+              {% else %}
+                <span class="sim-pill sim-pill-high">High {{ (sim.combined_score * 100)|round(1) }}%</span>
+              {% endif %}
+              <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.compare_pair', detection_id=det.id, trademark_id=sim.trademark.id) }}">Compare side by side</a>
+            </div>
+          </div>
+
+          <div class="row g-2 small">
+            <div class="col-4">
+              <div class="d-flex justify-content-between"><span>Visual</span><span>{{ (sim.visual_score * 100)|round(1) }}%</span></div>
+              <div class="score-track"><div class="score-fill-cyan" style="width:{{ (sim.visual_score * 100)|round(1) }}%"></div></div>
+            </div>
+            <div class="col-4">
+              <div class="d-flex justify-content-between"><span>Text</span><span>{{ (sim.text_score * 100)|round(1) }}%</span></div>
+              <div class="score-track"><div class="score-fill-violet" style="width:{{ (sim.text_score * 100)|round(1) }}%"></div></div>
+            </div>
+            <div class="col-4">
+              <div class="d-flex justify-content-between"><span>Class</span><span>{{ (sim.class_score * 100)|round(1) }}%</span></div>
+              <div class="score-track"><div class="score-fill-pink" style="width:{{ (sim.class_score * 100)|round(1) }}%"></div></div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-muted-ml small">No indexed trademark candidates available for comparison.</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

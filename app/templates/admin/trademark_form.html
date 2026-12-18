@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add' if mode == 'create' else 'Edit' }} Trademark{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="ml-card ml-card-lg panel-matches">
+      <h1 class="h3 mb-3">{{ 'Add New Trademark Record' if mode == 'create' else 'Edit Trademark: ' + trademark.brand_name }}</h1>
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label">{{ form.brand_name.label.text }}</label>
+            {{ form.brand_name(class="form-control") }}
+            {% for err in form.brand_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">{{ form.registration_number.label.text }}</label>
+            {{ form.registration_number(class="form-control") }}
+            {% for err in form.registration_number.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">{{ form.owner.label.text }}</label>
+            {{ form.owner(class="form-control") }}
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label">{{ form.category.label.text }}</label>
+            {{ form.category(class="form-select") }}
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label">{{ form.nice_classes.label.text }}</label>
+            {{ form.nice_classes(class="form-control", placeholder="9,42") }}
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label">{{ form.status.label.text }}</label>
+            {{ form.status(class="form-select") }}
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label">{{ form.registration_date.label.text }}</label>
+            {{ form.registration_date(class="form-control") }}
+          </div>
+          <div class="col-12 col-md-4 d-flex align-items-end pb-2">
+            <div class="form-check">
+              {{ form.is_sample(class="form-check-input", id="is_sample") }}
+              <label class="form-check-label" for="is_sample">{{ form.is_sample.label.text }}</label>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label">{{ form.goods_services.label.text }}</label>
+            {{ form.goods_services(class="form-control", rows="3") }}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="logo_image">
+              Reference Logo Image (JPG/PNG{{ '' if mode == 'create' else ', optional on edit' }})
+            </label>
+            <input type="file" name="logo_image" id="logo_image" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png" {% if mode == 'create' %}required{% endif %}>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between">
+          <a class="btn btn-outline-light" href="{{ url_for('admin.panel') }}">Cancel</a>
+          <button type="submit" class="btn btn-info fw-semibold px-4">Save Trademark</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

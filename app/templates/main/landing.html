@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="row align-items-center g-4 py-4">
+  <div class="col-12 col-lg-7">
+    <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(34, 211, 238, 0.15); color: var(--accent-cyan); border: 1px solid rgba(34, 211, 238, 0.4);">
+      Two-Stage Computer Vision Pipeline
+    </span>
+    <h1 class="display-5 fw-bold mb-3">AI-Based Trademark Detection &amp; Similarity Analysis</h1>
+    <p class="lead text-muted-ml mb-4">
+      MARKLENS AI localises logo regions in uploaded imagery (Stage A), embeds visual crops alongside OCR text and Nice classification metadata (Stage B), and returns ranked similarity matches with explainable visual, text, and class breakdowns.
+    </p>
+    <div class="d-flex flex-wrap gap-3">
+      <a class="btn btn-info btn-lg px-4 fw-semibold" href="{{ url_for('auth.login') }}">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Open Workspace
+      </a>
+      <a class="btn btn-outline-light btn-lg px-4" href="{{ url_for('auth.register') }}">Create Account</a>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="ml-card ml-card-lg panel-detection">
+      <h2 class="h5 mb-3">Pipeline Guarantees</h2>
+      <ul class="list-unstyled d-flex flex-column gap-2 mb-3 small">
+        <li><i class="bi bi-check-circle-fill text-info me-2"></i><strong>Stage A Localisation:</strong> Single-class logo detector with transparent Demo Mode indicator when weights are absent.</li>
+        <li><i class="bi bi-check-circle-fill text-info me-2"></i><strong>Stage B Retrieval:</strong> Cosine embedding search + EasyOCR/Tesseract + Metaphone + Nice classes (1–45).</li>
+        <li><i class="bi bi-check-circle-fill text-info me-2"></i><strong>Security First:</strong> Magic-byte upload check, EXIF stripping, Argon2id, CSRF, and per-user data isolation.</li>
+        <li><i class="bi bi-check-circle-fill text-info me-2"></i><strong>Catalog Loaded:</strong> {{ trademark_count }} trademark record(s) currently indexed.</li>
+      </ul>
+      <div class="disclaimer-strip">{{ legal_disclaimer }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

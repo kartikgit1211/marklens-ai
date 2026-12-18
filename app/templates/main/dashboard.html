@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Workspace Dashboard</h1>
+    <p class="text-muted-ml small mb-0">Summary of your trademark similarity screenings and indexed catalog.</p>
+  </div>
+  <a class="btn btn-info fw-semibold" href="{{ url_for('main.upload') }}">
+    <i class="bi bi-cloud-arrow-up-fill me-1"></i> New Logo Analysis
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-violet">
+      <div class="kpi-label">Your Analyses</div>
+      <div class="kpi-value">{{ stats.total_uploads }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-label">Detected Logos</div>
+      <div class="kpi-value">{{ stats.total_logos }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-amber">
+      <div class="kpi-label">High Similarity (&gt;70%)</div>
+      <div class="kpi-value">{{ stats.high_similarity }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card kpi-rose">
+      <div class="kpi-label">Indexed Trademarks</div>
+      <div class="kpi-value">{{ stats.trademarks }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="ml-card panel-detection">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Recent Uploads</h2>
+    <a class="small" href="{{ url_for('main.results_list') }}">View all &rarr;</a>
+  </div>
+  {% if recent_uploads %}
+  <div class="table-responsive">
+    <table class="table table-dark-ml align-middle mb-0">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Dimensions</th>
+          <th>Category / Nice</th>
+          <th>Logos</th>
+          <th>Top Score</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in recent_uploads %}
+        {% set h = u.history_entry %}
+        <tr>
+          <td class="fw-semibold">{{ u.original_filename }}</td>
+          <td class="small text-muted-ml">{{ u.width }} &times; {{ u.height }}</td>
+          <td class="small">{{ u.target_category or 'Any' }} {% if u.target_nice_classes %}(Cl. {{ u.target_nice_classes }}){% endif %}</td>
+          <td>{{ h.logos_found if h else u.detections|length }}</td>
+          <td>
+            {% set top = (h.top_similarity_score if h else 0.0) %}
+            {% if top < 0.40 %}
+              <span class="sim-pill sim-pill-low">Low {{ (top * 100)|round(1) }}%</span>
+            {% elif top <= 0.70 %}
+              <span class="sim-pill sim-pill-moderate">Moderate {{ (top * 100)|round(1) }}%</span>
+            {% else %}
+              <span class="sim-pill sim-pill-high">High {{ (top * 100)|round(1) }}%</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted-ml">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.results_detail', upload_id=u.id) }}">Results</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('main.download_pdf_report', upload_id=u.id) }}">PDF</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted-ml">
+    <i class="bi bi-images display-5 d-block mb-2"></i>
+    No images uploaded yet. Upload your first logo image to run detection and top-5 similarity retrieval.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

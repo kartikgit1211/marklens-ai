@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Trademark Database{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Trademark Reference Catalog</h1>
+    <p class="text-muted-ml small mb-0">Registered and clearly labelled SYNTHETIC sample marks indexed for Stage B retrieval.</p>
+  </div>
+  {% if current_user.is_admin %}
+  <a class="btn btn-info fw-semibold" href="{{ url_for('admin.create_trademark') }}">
+    <i class="bi bi-plus-circle me-1"></i> Add Trademark
+  </a>
+  {% endif %}
+</div>
+
+<form class="ml-card mb-4" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label class="form-label small text-muted-ml">Keyword (Brand, Owner, Reg No.)</label>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="e.g. AeroPulse or SAMPLE-TM">
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label small text-muted-ml">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted-ml">Nice Class</label>
+      <input type="number" name="nice" min="1" max="45" value="{{ selected_nice }}" class="form-control" placeholder="1-45">
+    </div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-info w-100">Filter</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('trademarks.catalog') }}">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if trademarks %}
+<div class="row g-3">
+  {% for tm in trademarks %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="ml-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img src="{{ url_for('trademarks.trademark_image', tm_id=tm.id) }}" alt="{{ tm.brand_name }} placeholder mark" style="width:68px;height:68px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;">
+          <div>
+            <h2 class="h5 mb-1">{{ tm.brand_name }}</h2>
+            <div class="d-flex flex-wrap gap-1">
+              {% if tm.is_sample %}<span class="badge text-bg-warning">SYNTHETIC / SAMPLE</span>{% endif %}
+              <span class="badge text-bg-secondary">{{ tm.category }}</span>
+              <span class="badge text-bg-dark border border-info">Nice: {{ tm.nice_classes }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="small text-muted-ml mb-2">
+          <strong>Reg No:</strong> {{ tm.registration_number }}<br>
+          <strong>Owner:</strong> {{ tm.owner }}
+        </div>
+        <p class="small mb-3">{{ tm.goods_services }}</p>
+      </div>
+      <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+        <span class="small text-muted-ml">Status: {{ tm.status }}</span>
+        <a class="btn btn-sm btn-outline-info" href="{{ url_for('trademarks.detail', tm_id=tm.id) }}">Details</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="ml-card text-center py-5 text-muted-ml">
+  No trademarks matched your search filters.
+</div>
+{% endif %}
+{% endblock %}

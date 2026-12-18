@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ trademark.brand_name }}{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a class="btn btn-sm btn-outline-light" href="{{ url_for('trademarks.catalog') }}">&larr; Back to Trademark Database</a>
+</div>
+
+<div class="ml-card ml-card-lg panel-matches">
+  <div class="row g-4 align-items-center">
+    <div class="col-12 col-md-4 text-center">
+      <img src="{{ url_for('trademarks.trademark_image', tm_id=trademark.id) }}" alt="{{ trademark.brand_name }} mark" style="max-height:220px;max-width:100%;background:#fff;border-radius:14px;padding:14px;">
+    </div>
+    <div class="col-12 col-md-8">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h1 class="h2 mb-0">{{ trademark.brand_name }}</h1>
+        {% if trademark.is_sample %}<span class="badge text-bg-warning">SYNTHETIC SAMPLE RECORD</span>{% endif %}
+      </div>
+      <dl class="row small mb-0 mt-3">
+        <dt class="col-sm-4 text-muted-ml">Registration Number</dt>
+        <dd class="col-sm-8">{{ trademark.registration_number }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Proprietor / Owner</dt>
+        <dd class="col-sm-8">{{ trademark.owner }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Category</dt>
+        <dd class="col-sm-8">{{ trademark.category }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Nice Classes</dt>
+        <dd class="col-sm-8">Class {{ trademark.nice_classes }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Status</dt>
+        <dd class="col-sm-8">{{ trademark.status }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Registration Date</dt>
+        <dd class="col-sm-8">{{ trademark.registration_date or 'N/A' }}</dd>
+        <dt class="col-sm-4 text-muted-ml">Goods &amp; Services</dt>
+        <dd class="col-sm-8">{{ trademark.goods_services }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

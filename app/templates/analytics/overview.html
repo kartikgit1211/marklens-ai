@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Similarity Analytics &amp; History</h1>
+    <p class="text-muted-ml small mb-0">Scope: {{ scope_label }} &middot; Total Analyses: {{ total_analyses }}</p>
+  </div>
+  <form class="d-flex flex-wrap gap-2" method="get">
+    <input type="text" name="brand" value="{{ brand_filter }}" class="form-control form-control-sm" style="width:180px;" placeholder="Filter brand note...">
+    <select name="band" class="form-select form-select-sm" style="width:150px;">
+      <option value="">All Bands</option>
+      <option value="Low" {% if band_filter == 'Low' %}selected{% endif %}>Low (&lt;40%)</option>
+      <option value="Moderate" {% if band_filter == 'Moderate' %}selected{% endif %}>Moderate (40-70%)</option>
+      <option value="High" {% if band_filter == 'High' %}selected{% endif %}>High (&gt;70%)</option>
+    </select>
+    <button type="submit" class="btn btn-sm btn-info">Apply</button>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="ml-card panel-detection h-100">
+      <h2 class="h6 mb-3">Detections Over Time</h2>
+      <canvas id="timelineChart" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-3">
+    <div class="ml-card panel-matches h-100">
+      <h2 class="h6 mb-3">Similarity Band Split</h2>
+      <canvas id="bandChart" height="190"></canvas>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="ml-card h-100" style="border-top:3px solid var(--accent-violet);">
+      <h2 class="h6 mb-3">Top Matched Reference Brands</h2>
+      <canvas id="brandsChart" height="190"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="ml-card">
+  <h2 class="h5 mb-3">Detection History Log</h2>
+  {% if history_rows %}
+  <div class="table-responsive">
+    <table class="table table-dark-ml align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Date (UTC)</th>
+          <th>Image</th>
+          <th>Logos</th>
+          <th>Top Score</th>
+          <th>Summary</th>
+          <th class="text-end">View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hist, img in history_rows %}
+        <tr>
+          <td class="small text-muted-ml">{{ hist.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="fw-semibold">{{ img.original_filename }}</td>
+          <td>{{ hist.logos_found }}</td>
+          <td>
+            {% if hist.top_similarity_score < 0.40 %}
+              <span class="sim-pill sim-pill-low">Low {{ (hist.top_similarity_score * 100)|round(1) }}%</span>
+            {% elif hist.top_similarity_score <= 0.70 %}
+              <span class="sim-pill sim-pill-moderate">Moderate {{ (hist.top_similarity_score * 100)|round(1) }}%</span>
+            {% else %}
+              <span class="sim-pill sim-pill-high">High {{ (hist.top_similarity_score * 100)|round(1) }}%</span>
+            {% endif %}
+          </td>
+          <td class="small">{{ hist.summary_note }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-info" href="{{ url_for('main.results_detail', upload_id=img.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-4 text-muted-ml">No detection history records match your filters.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const payload = {{ chart_payload|tojson }};
+const textColor = "#9AA6C4";
+
+new Chart(document.getElementById("timelineChart"), {
+  type: "line",
+  data: {
+    labels: payload.timeline_labels.length ? payload.timeline_labels : ["No data"],
+    datasets: [{
+      label: "Analyses",
+      data: payload.timeline_values.length ? payload.timeline_values : [0],
+      borderColor: "#22D3EE",
+      backgroundColor: "rgba(34, 211, 238, 0.2)",
+      tension: 0.3,
+      fill: true
+    }]
+  },
+  options: { plugins: { legend: { labels: { color: textColor } } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, ticks: { color: textColor, precision: 0 } } } }
+});
+
+new Chart(document.getElementById("bandChart"), {
+  type: "doughnut",
+  data: {
+    labels: payload.band_labels,
+    datasets: [{
+      data: payload.band_values,
+      backgroundColor: ["#4ADE80", "#FBBF24", "#F87171"]
+    }]
+  },
+  options: { plugins: { legend: { position: "bottom", labels: { color: textColor } } } }
+});
+
+new Chart(document.getElementById("brandsChart"), {
+  type: "bar",
+  data: {
+    labels: payload.top_brand_labels.length ? payload.top_brand_labels : ["None"],
+    datasets: [{
+      label: "Top-1 Matches",
+      data: payload.top_brand_values.length ? payload.top_brand_values : [0],
+      backgroundColor: "#8B5CF6"
+    }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, ticks: { color: textColor, precision: 0 } } } }
+});
+</script>
+{% endblock %}

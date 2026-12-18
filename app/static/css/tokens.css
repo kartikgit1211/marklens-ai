@@ -1,0 +1,41 @@
+/* MARKLENS AI Design Tokens (Section 8 Specification) */
+:root {
+  --bg-page: #0b1020;
+  --bg-sidebar: #080c19;
+  --bg-card: #121a33;
+  --bg-elevated: #172140;
+  --border-card: #25316a;
+  --text-primary: #e6eaf5;
+  --text-secondary: #9aa6c4;
+
+  --accent-cyan: #22d3ee;
+  --accent-violet: #8b5cf6;
+  --accent-violet-deep: #6d3fe0;
+  --accent-pink: #ec4899;
+  --accent-pink-soft: #f472b6;
+  --accent-amber: #facc15;
+  --accent-teal: #0e7490;
+  --accent-rose: #be123c;
+  --accent-orange: #b45309;
+
+  --sim-low: #4ade80;
+  --sim-moderate: #fbbf24;
+  --sim-high: #f87171;
+
+  --radius-card: 16px;
+  --radius-lg: 18px;
+  --sidebar-width: 260px;
+
+  --font-heading: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg-page: #f1f5f9;
+  --bg-sidebar: #0f172a;
+  --bg-card: #ffffff;
+  --bg-elevated: #f8fafc;
+  --border-card: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+}

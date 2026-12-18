@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Upload Image{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-9">
+    <div class="ml-card ml-card-lg panel-detection">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h3 mb-1">Upload Logo / Product Image</h1>
+          <p class="text-muted-ml small mb-0">Accepted formats: JPG, JPEG, PNG up to 10 MB. EXIF metadata is stripped automatically.</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" id="uploadForm" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="dropzone mb-3" id="uploadDropzone" tabindex="0" role="button" aria-label="Choose or drop image file">
+          <i class="bi bi-cloud-arrow-up display-5 text-info d-block mb-2"></i>
+          <div class="fw-semibold fs-5">Drag &amp; drop an image here, or click to browse</div>
+          <div class="small text-muted-ml mt-1">Validates magic bytes and re-encodes cleanly into isolated storage.</div>
+          <input class="d-none" type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+        </div>
+
+        <div class="alert alert-danger d-none" id="clientUploadError" role="alert"></div>
+
+        <div class="ml-card mb-3 d-none" id="previewContainer" style="background: var(--bg-elevated);">
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <img id="imagePreview" src="" alt="Upload preview" style="max-height:130px; max-width:200px; border-radius:10px; border:1px solid var(--border-card);">
+            <div>
+              <div class="fw-semibold">Selected Image Preview</div>
+              <div class="small text-muted-ml" id="fileMeta"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="target_category">{{ form.target_category.label.text }}</label>
+            {{ form.target_category(class="form-select", id="target_category") }}
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="target_nice_classes">{{ form.target_nice_classes.label.text }}</label>
+            {{ form.target_nice_classes(class="form-control", id="target_nice_classes", placeholder="e.g. 9, 42") }}
+            <div class="form-text text-muted-ml">Leave blank to auto-derive Nice classes from the selected category.</div>
+          </div>
+        </div>
+
+        <div class="d-none mb-3" id="uploadProgressWrap">
+          <div class="small text-info mb-1">Running Stage A detection and Stage B multi-signal retrieval...</div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info w-100"></div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="small text-muted-ml">Retention policy: files auto-expire after {{ config.UPLOAD_RETENTION_DAYS }} days or upon manual deletion.</div>
+          <button type="submit" class="btn btn-info fw-semibold px-4">
+            <i class="bi bi-cpu me-1"></i> Detect &amp; Analyse Similarity
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

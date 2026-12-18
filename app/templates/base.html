@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MARKLENS AI{% endblock %} — Trademark Detection &amp; Similarity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/tokens.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    {% if current_user.is_authenticated %}
+    <aside class="sidebar" id="appSidebar" aria-label="Primary Navigation">
+      <div class="brand-mark">
+        <span class="brand-badge"><i class="bi bi-bounding-box-circles"></i></span>
+        <div>
+          <div class="font-heading fw-bold fs-5 text-white">MARKLENS AI</div>
+          <div class="small" style="color: #9aa6c4; font-size: 0.72rem;">Trademark Similarity Lab</div>
+        </div>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li>
+          <a class="sidebar-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link {% if request.endpoint == 'main.upload' %}active{% endif %}" href="{{ url_for('main.upload') }}">
+            <i class="bi bi-cloud-arrow-up-fill"></i> Upload
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link {% if request.endpoint in ['main.results_list', 'main.results_detail'] %}active{% endif %}" href="{{ url_for('main.results_list') }}">
+            <i class="bi bi-layers-fill"></i> Results
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link {% if request.endpoint in ['main.compare_latest', 'main.compare_pair'] %}active{% endif %}" href="{{ url_for('main.compare_latest') }}">
+            <i class="bi bi-intersect"></i> Compare
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link {% if request.blueprint == 'trademarks' %}active{% endif %}" href="{{ url_for('trademarks.catalog') }}">
+            <i class="bi bi-shield-check"></i> Trademark Database
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-link {% if request.blueprint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics.overview') }}">
+            <i class="bi bi-bar-chart-line-fill"></i> Analytics
+          </a>
+        </li>
+        {% if current_user.is_admin %}
+        <li>
+          <a class="sidebar-link {% if request.blueprint == 'admin' %}active{% endif %}" href="{{ url_for('admin.panel') }}">
+            <i class="bi bi-sliders"></i> Admin
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+
+      {% if runtime_mode.demo_mode %}
+      <div class="demo-sidebar-card" role="status">
+        <div class="fw-bold d-flex align-items-center gap-1 mb-1">
+          <i class="bi bi-exclamation-triangle-fill"></i> Demo mode
+        </div>
+        <div>No trained YOLOv8 logo weights loaded. Using contour detector fallback &amp; SAMPLE catalog.</div>
+      </div>
+      {% endif %}
+
+      <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-light btn-sm w-100">
+            <i class="bi bi-box-arrow-right me-1"></i> Sign out
+          </button>
+        </form>
+      </div>
+    </aside>
+    {% endif %}
+
+    <div class="main-area {% if not current_user.is_authenticated %}ms-0{% endif %}">
+      {% if runtime_mode.demo_mode %}
+      <div class="demo-top-banner" role="alert">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>
+          DEMO MODE ACTIVE — Trained detection weights (<code>{{ runtime_mode.weights_path }}</code>) are not present. Detections are labelled SAMPLE fallback regions and trademark entries marked SAMPLE are synthetic.
+        </span>
+      </div>
+      {% endif %}
+
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          {% if current_user.is_authenticated %}
+          <button class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebarToggleBtn" type="button" aria-label="Toggle Menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <form class="d-none d-sm-flex" action="{{ url_for('trademarks.catalog') }}" method="get">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-transparent border-secondary text-muted-ml"><i class="bi bi-search"></i></span>
+              <input type="search" name="q" class="form-control" placeholder="Search brands, Nice class..." aria-label="Search trademarks">
+            </div>
+          </form>
+          {% else %}
+          <a class="d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('main.index') }}">
+            <span class="brand-badge" style="width:32px;height:32px;font-size:0.95rem;"><i class="bi bi-bounding-box-circles"></i></span>
+            <span class="font-heading fw-bold fs-5">MARKLENS AI</span>
+          </a>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary btn-sm" id="themeToggleBtn" type="button" aria-label="Toggle color theme">
+            <i class="bi bi-sun"></i> Light
+          </button>
+          {% if current_user.is_authenticated %}
+          <div class="d-flex align-items-center gap-2 px-2 py-1 rounded-pill" style="background: rgba(139, 92, 246, 0.16); border: 1px solid var(--border-card);">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold" style="width:26px;height:26px;background:var(--accent-violet);color:#fff;font-size:0.78rem;">
+              {{ current_user.full_name[:1]|upper }}
+            </span>
+            <span class="small fw-semibold d-none d-md-inline">{{ current_user.full_name }}</span>
+            <span class="badge text-bg-secondary" style="font-size:0.65rem;">{{ current_user.role }}</span>
+          </div>
+          {% else %}
+          <a class="btn btn-outline-info btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+          <a class="btn btn-primary btn-sm" style="background: var(--accent-violet-deep); border-color: var(--accent-violet-deep);" href="{{ url_for('auth.register') }}">Register</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+            <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="px-4 py-3 border-top border-secondary border-opacity-25 small text-muted-ml d-flex flex-wrap justify-content-between gap-2">
+        <span>MARKLENS AI — Final-Year Academic Project (Not legal advice; similarity scores are technical indicators only).</span>
+        <span>Stage A: YOLOv8 (AGPL-3.0) &middot; Stage B: {{ runtime_mode.encoder_label }}</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

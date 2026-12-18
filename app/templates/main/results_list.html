@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Saved Results{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Your Detection &amp; Similarity Results</h1>
+    <p class="text-muted-ml small mb-0">Isolated to your account ({{ current_user.email }}).</p>
+  </div>
+  <form class="d-flex gap-2" method="get">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Filter by filename...">
+    <button type="submit" class="btn btn-sm btn-outline-info">Filter</button>
+  </form>
+</div>
+
+<div class="ml-card panel-detection">
+  {% if uploads %}
+  <div class="table-responsive">
+    <table class="table table-dark-ml align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Filename</th>
+          <th>Category</th>
+          <th>Logos</th>
+          <th>Top Score</th>
+          <th>Uploaded</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in uploads %}
+        {% set h = u.history_entry %}
+        {% set top = (h.top_similarity_score if h else 0.0) %}
+        <tr>
+          <td>#{{ u.id }}</td>
+          <td class="fw-semibold">{{ u.original_filename }}</td>
+          <td class="small">{{ u.target_category or 'Any' }}</td>
+          <td>{{ h.logos_found if h else u.detections|length }}</td>
+          <td>
+            {% if top < 0.40 %}
+              <span class="sim-pill sim-pill-low">Low {{ (top * 100)|round(1) }}%</span>
+            {% elif top <= 0.70 %}
+              <span class="sim-pill sim-pill-moderate">Moderate {{ (top * 100)|round(1) }}%</span>
+            {% else %}
+              <span class="sim-pill sim-pill-high">High {{ (top * 100)|round(1) }}%</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted-ml">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-info" href="{{ url_for('main.results_detail', upload_id=u.id) }}">Open</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('main.download_pdf_report', upload_id=u.id) }}">PDF</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted-ml">
+    <p class="mb-3">No matching detection records found.</p>
+    <a class="btn btn-info" href="{{ url_for('main.upload') }}">Upload an Image</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

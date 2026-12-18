@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-12 col-md-7 col-lg-6">
+    <div class="ml-card ml-card-lg text-center py-5">
+      <div class="display-3 font-heading fw-bold" style="color: var(--accent-pink);">{{ code }}</div>
+      <h1 class="h3 mt-2">{{ title }}</h1>
+      <p class="text-muted-ml mb-4">
+        {% if code == 403 %}You do not have permission to access this resource or view another user's uploads.
+        {% elif code == 404 %}The requested trademark, upload, or page could not be found.
+        {% elif code == 413 %}The uploaded image exceeded the 10 MB size limit.
+        {% elif code == 429 %}Rate limit exceeded. Please wait briefly before retrying.
+        {% else %}An unexpected server error occurred. Please try again.{% endif %}
+      </p>
+      <a class="btn btn-info" href="{{ url_for('main.index') }}">Return to Workspace</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
