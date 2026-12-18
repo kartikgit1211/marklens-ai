@@ -36,3 +36,10 @@ Evaluate both detection and top-5 retrieval degradation across controlled synthe
 5. Exact & near-duplicate re-encoded inputs (verifying duplicate flagging)
 
 Report per-transformation `Recall@1`, `Recall@5`, and detection rate delta honestly, including failure cases.
+
+---
+
+## 4. Phase 8A Stretch — Contrastive / Siamese Triplet Experiment (`training/train_contrastive.py`, `evaluation/eval_contrastive.py`)
+- **Loss & Rationale:** `nn.TripletMarginLoss(margin=0.25, p=2)` with online batch-hard triplet mining over augmented views (rotation, blur, crop, HSV color shift, JPEG re-encoding). Chosen over pairwise Contrastive Loss because relative triplet margins better handle varying inter-brand appearance gaps without forcing one global distance threshold.
+- **Leakage-Free Split:** `18` synthetic training brands and `6` synthetic validation brands (`24` total generated in memory), completely disjoint by brand name and visual generator parameters from the `10` held-out catalog `SAMPLE` brands (`docs/CONTRASTIVE_EXPERIMENT_RESULTS.json`).
+- **Default Retention Rule:** Baseline (`EMBEDDING_ENCODER_MODE=baseline`) remains default unless fine-tuning outperforms across robustness categories without severe regressions on unseen color shifts or unrepresented domains.

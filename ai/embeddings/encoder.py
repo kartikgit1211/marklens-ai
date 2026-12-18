@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image
+
+from ai.embeddings.siamese import encode_with_siamese
 
 EMBEDDING_DIM = 512
 
@@ -71,12 +74,22 @@ def encode_logo_image(
     rgb_image: np.ndarray,
     model_name: str = "openai/clip-vit-base-patch32",
     use_pretrained: bool = True,
+    encoder_mode: str = "baseline",
+    siamese_weights_path: str | Path = "data/weights/siamese_triplet.pt",
 ) -> tuple[np.ndarray, str]:
     """
     Encode an RGB logo crop into a 512-D L2-normalized float32 vector.
 
+    Supports selectable encoder_mode:
+      - 'baseline' (default): pretrained CLIP ViT-B/32 when enabled & available, else 512-D descriptor.
+      - 'fine_tuned': Phase 8A Triplet-trained SiameseLogoEncoder checkpoint (falls back cleanly if absent).
     Returns (embedding_vector, encoder_tag).
     """
+    if encoder_mode == "fine_tuned":
+        s_vec = encode_with_siamese(rgb_image, siamese_weights_path)
+        if s_vec is not None:
+            return s_vec, f"siamese_triplet:{Path(siamese_weights_path).name}"
+
     if use_pretrained:
         try:
             processor, model, torch = _load_clip_encoder(model_name)

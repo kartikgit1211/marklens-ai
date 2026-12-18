@@ -81,10 +81,18 @@ def _compute_tm_embedding(image_abs_path: Path) -> bytes | None:
 
     clip_model = current_app.config.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
     use_pretrained = bool(current_app.config.get("USE_PRETRAINED_ENCODER", True))
+    encoder_mode = current_app.config.get("EMBEDDING_ENCODER_MODE", "baseline")
+    siamese_weights = current_app.config.get("SIAMESE_WEIGHTS_PATH", "data/weights/siamese_triplet.pt")
     try:
         with Image.open(image_abs_path) as img:
             rgb = np.asarray(img.convert("RGB"), dtype=np.uint8)
-        vec, _ = encode_logo_image(rgb, model_name=clip_model, use_pretrained=use_pretrained)
+        vec, _ = encode_logo_image(
+            rgb,
+            model_name=clip_model,
+            use_pretrained=use_pretrained,
+            encoder_mode=encoder_mode,
+            siamese_weights_path=siamese_weights,
+        )
         return vector_to_bytes(vec)
     except OSError:
         return None

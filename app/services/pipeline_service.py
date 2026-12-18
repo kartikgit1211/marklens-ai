@@ -67,19 +67,29 @@ def get_or_build_trademark_index() -> tuple[TrademarkVectorIndex | None, dict[in
 
     clip_model = current_app.config.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
     use_pretrained = bool(current_app.config.get("USE_PRETRAINED_ENCODER", True))
+    encoder_mode = current_app.config.get("EMBEDDING_ENCODER_MODE", "baseline")
+    siamese_cfg = current_app.config.get("SIAMESE_WEIGHTS_PATH", "data/weights/siamese_triplet.pt")
     app_root = Path(current_app.root_path).parent
+    siamese_weights = (
+        Path(siamese_cfg) if Path(siamese_cfg).is_absolute() else app_root / siamese_cfg
+    )
 
     trademarks = Trademark.query.order_by(Trademark.id.asc()).all()
     if not trademarks:
         return None, {}
 
+    active_tag = f"{encoder_mode}:{siamese_weights.name if encoder_mode == 'fine_tuned' else clip_model}:{use_pretrained}"
+    marker_file = Path(current_app.instance_path) / "active_encoder.txt"
+    stored_tag = marker_file.read_text(encoding="utf-8").strip() if marker_file.is_file() else ""
+    force_rebuild = stored_tag != active_tag
+
     sig = (
         len(trademarks),
-        f"{trademarks[-1].id}:{use_pretrained}:{clip_model}",
+        f"{trademarks[-1].id}:{active_tag}",
     )
 
     with _INDEX_LOCK:
-        if _CACHED_INDEX is not None and _CACHED_INDEX_SIGNATURE == sig:
+        if _CACHED_INDEX is not None and _CACHED_INDEX_SIGNATURE == sig and not force_rebuild:
             return _CACHED_INDEX, _CACHED_TRADEMARK_META
 
         ids: list[int] = []
@@ -91,11 +101,15 @@ def get_or_build_trademark_index() -> tuple[TrademarkVectorIndex | None, dict[in
             img_path = resolve_trademark_image_path(tm, app_root)
             rgb = _load_rgb_array(img_path) if img_path else None
 
-            if tm.embedding_vector:
+            if tm.embedding_vector and not force_rebuild:
                 vec = bytes_to_vector(tm.embedding_vector)
             elif rgb is not None:
                 vec, _ = encode_logo_image(
-                    rgb, model_name=clip_model, use_pretrained=use_pretrained
+                    rgb,
+                    model_name=clip_model,
+                    use_pretrained=use_pretrained,
+                    encoder_mode=encoder_mode,
+                    siamese_weights_path=siamese_weights,
                 )
                 tm.embedding_vector = vector_to_bytes(vec)
                 dirty = True
@@ -115,6 +129,9 @@ def get_or_build_trademark_index() -> tuple[TrademarkVectorIndex | None, dict[in
 
         if dirty:
             db.session.commit()
+        if dirty or force_rebuild:
+            marker_file.parent.mkdir(parents=True, exist_ok=True)
+            marker_file.write_text(active_tag, encoding="utf-8")
 
         if not ids:
             return None, {}
@@ -136,15 +153,21 @@ def get_runtime_mode_info() -> dict[str, Any]:
     )
     detector_ready = is_detector_trained(resolved_weights)
     use_pretrained_encoder = bool(current_app.config.get("USE_PRETRAINED_ENCODER", True))
+    encoder_mode = current_app.config.get("EMBEDDING_ENCODER_MODE", "baseline")
+    siamese_cfg = current_app.config.get("SIAMESE_WEIGHTS_PATH", "data/weights/siamese_triplet.pt")
+    siamese_path = Path(siamese_cfg) if Path(siamese_cfg).is_absolute() else app_root / siamese_cfg
+    if encoder_mode == "fine_tuned" and siamese_path.is_file():
+        encoder_label = f"Siamese Triplet Fine-Tuned ({siamese_path.name})"
+    elif use_pretrained_encoder:
+        encoder_label = current_app.config.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
+    else:
+        encoder_label = "Deterministic visual fallback (offline baseline)"
     return {
         "demo_mode": not detector_ready,
         "detector_ready": detector_ready,
         "detector_label": "YOLOv8 Logo Detector" if detector_ready else "DEMO MODE (contour fallback)",
-        "encoder_label": (
-            current_app.config.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
-            if use_pretrained_encoder
-            else "Deterministic visual fallback (offline)"
-        ),
+        "encoder_mode": encoder_mode,
+        "encoder_label": encoder_label,
         "weights_path": str(weights_path),
     }
 
@@ -179,6 +202,11 @@ def run_analysis_pipeline(uploaded_image: UploadedImage, image_abs_path: Path) -
 
     clip_model = current_app.config.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
     use_pretrained = bool(current_app.config.get("USE_PRETRAINED_ENCODER", True))
+    encoder_mode = current_app.config.get("EMBEDDING_ENCODER_MODE", "baseline")
+    siamese_cfg = current_app.config.get("SIAMESE_WEIGHTS_PATH", "data/weights/siamese_triplet.pt")
+    siamese_weights = (
+        Path(siamese_cfg) if Path(siamese_cfg).is_absolute() else app_root / siamese_cfg
+    )
     use_easyocr = bool(current_app.config.get("USE_EASYOCR", True))
     id_threshold = float(current_app.config.get("BRAND_ID_THRESHOLD", 0.45))
 
@@ -200,7 +228,11 @@ def run_analysis_pipeline(uploaded_image: UploadedImage, image_abs_path: Path) -
         crop_rel_path = save_crop_image(det.crop_rgb, current_app.instance_path)
         ocr_text = extract_logo_text(det.crop_rgb, use_easyocr=use_easyocr)
         query_vec, _encoder_mode = encode_logo_image(
-            det.crop_rgb, model_name=clip_model, use_pretrained=use_pretrained
+            det.crop_rgb,
+            model_name=clip_model,
+            use_pretrained=use_pretrained,
+            encoder_mode=encoder_mode,
+            siamese_weights_path=siamese_weights,
         )
 
         ranked_matches = []

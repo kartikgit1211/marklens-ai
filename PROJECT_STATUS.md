@@ -21,9 +21,13 @@
 | Phase 9: Quality & Deployment | CORE | `pytest` (19/19 passed), `ruff check .` (0 errors), `Dockerfile`, `.github/workflows/ci.yml` |
 | Phase 10: Documentation | CORE | `README.md` (with AGPL-3.0 YOLOv8 & clean-checkout guide), `docs/PROJECT_REPORT.md` (diagrams, evaluation, security, 30 viva Q&As) |
 
-## Deferred (Stretch — Requires GPU / Explicit Scope)
-- Phase 8 Stretch: browser `getUserMedia` webcam streaming, contrastive Siamese fine-tuning, Indian regional script OCR.
+## Phase 8 Stretch Modules (Sub-Phase Approval-Gated)
+| Sub-Phase | Status | Summary & Verified Notes |
+|---|---|---|
+| Phase 8A: Contrastive / Siamese Fine-Tuning | **COMPLETED (Awaiting Approval)** | `SiameseLogoEncoder` (`ai/embeddings/siamese.py`) trained with batch-hard `TripletMarginLoss(margin=0.25)` on `18` train / `6` val brand-disjoint synthetic marks (`training/train_contrastive.py`, `40.37 s` CPU); comparative evaluation (`evaluation/eval_contrastive.py`) saved to `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json`. Overall held-out R@1 improved `0.50 -> 1.00`, rotation improved `0.10 -> 1.00`, **but `color_hue_shift` regressed `0.90 -> 0.30`** — therefore `baseline` remains default in `config.py`. |
+| Phase 8B: Live Webcam Detection | **Pending (Next upon approval)** | Browser `getUserMedia`, throttled frame capture, per-user rate limit & drop-frame policy |
+| Phase 8C: Non-Latin Script OCR | **Pending (After 8B approval)** | Devanagari (Hindi/Marathi) OCR, labelled multi-script test set, character/word accuracy |
 
-## Known Honest Limitations
+## Deferred / Remaining Known Limitations
 - No NVIDIA GPU is present locally and no external logo dataset has been downloaded yet, so Stage A detection operates in clearly labelled **DEMO MODE** (`data/weights/yolov8_logo.pt` absent; `mAP` reported as `null`).
 - Offline baseline visual descriptor (`descriptor:hsv_sobel_512d`) achieves `90%` R@1 on blur/JPEG/hue-shift perturbations but `10%` R@1 under `15°`/`45°` rotations due to fixed grid/orientation bins.

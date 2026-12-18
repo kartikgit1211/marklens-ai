@@ -201,9 +201,36 @@ sequenceDiagram
 
 **Failure Insight:** The lightweight 512-D spatial-luminance + Sobel-angle fallback descriptor is strongly resilient to JPEG compression, heavy blur, and color shift (`90%` R@1 / `100%` R@5), degrades moderately on `50%` central crop (`60%` R@1), and degrades sharply under out-of-plane rotation (`10%` R@1 at `15°`/`45°`) because spatial grid patches and quantized gradient angles are not rotation-invariant. Enabling pretrained `CLIP ViT-B/32` (`USE_PRETRAINED_ENCODER=1`) mitigates geometric orientation sensitivity cleanly at higher compute cost.
 
-### 12.4 Software Quality & Test Summary
+### 12.4 Phase 8A Stretch — Baseline vs. Contrastive Fine-Tuned Encoder Comparison
+
+*Trained on CPU (`40.37 s`, seed `42`, `22` epochs, best val loss `0.256` at epoch `22`) via `python -m training.train_contrastive` on `18` synthetic training brands and `6` brand-disjoint validation brands, then evaluated on the exact same `10`-brand held-out `SAMPLE` catalog via `python -m evaluation.eval_contrastive` (`docs/CONTRASTIVE_EXPERIMENT_RESULTS.json`, loss curve in `docs/contrastive_loss_curve.png`). Because no external logo dataset or GPU is available locally, this is a documented synthetic-subset CPU experiment.*
+
+| Metric (Held-Out 20-Query Set) | Baseline (`descriptor:hsv_sobel_512d`) | Fine-Tuned (`siamese_triplet.pt`) | Delta |
+|---|---|---|---|
+| **Recall@1** | `0.50` | `1.00` | `+0.50` |
+| **Recall@5** | `0.65` | `1.00` | `+0.35` |
+| **Recall@10** | `1.00` | `1.00` | `0.00` |
+| **mAP** | `0.6144` | `1.0000` | `+0.3856` |
+| **Mean Query Latency (ms)** | `2.82` | `9.25` | `+6.43 ms` |
+
+#### Per-Transformation Recall@1 Comparison (Held-Out Catalog)
+
+| Transformation | Baseline R@1 | Fine-Tuned R@1 | Fine-Tuned mAP | Honest Finding |
+|---|---|---|---|---|
+| `duplicate_jpeg_q75` | `0.90` | `1.00` | `1.0000` | Improved (`+0.10`) |
+| `rotate_15deg` | `0.10` | `1.00` | `1.0000` | Strong gain (`+0.90`) |
+| `rotate_45deg` | `0.10` | `1.00` | `1.0000` | Strong gain (`+0.90`) |
+| `gaussian_blur_5x5` | `0.90` | `1.00` | `1.0000` | Improved (`+0.10`) |
+| `gaussian_blur_11x11` | `0.90` | `1.00` | `1.0000` | Improved (`+0.10`) |
+| `partial_crop_70pct` | `0.80` | `0.90` | `0.9500` | Improved (`+0.10`) |
+| `partial_crop_50pct` | `0.60` | `0.80` | `0.9000` | Improved (`+0.20`) |
+| `color_hue_shift` | `0.90` | **`0.30`** | **`0.5050`** | **Regression (`-0.60`)** |
+
+**Honest Interpretation & Default Policy:** While Triplet fine-tuning resolved the baseline descriptor's `15°`/`45°` rotation weakness (`0.10 -> 1.00` R@1) cleanly, it regressed sharply on `color_hue_shift` (`0.90 -> 0.30` R@1) because raw RGB first-layer convolutions over-relied on synthetic training colour contrast despite mild `±30` training hue jitter, and training covered only `18` synthetic geometric brands rather than real trademark photography. Accordingly, **`EMBEDDING_ENCODER_MODE` keeps `baseline` as default** in `config.py`, while allowing switching to `fine_tuned` (with automatic FAISS/NumPy index rebuild via `scripts/build_index.py` or runtime marker check).
+
+### 12.5 Software Quality & Test Summary
 - **Ruff (`ruff check .`):** `0` errors across all source and test files.
-- **Pytest (`pytest -v`):** `19 passed in 25.97s` covering models, Argon2id, privilege escalation prevention, CSRF, user isolation, magic-byte/EXIF upload stripping, zero-Flask-in-`ai/` rule, DEMO MODE UI/PDF banners, side-by-side comparison, Admin CRUD, and honest benchmark computation.
+- **Pytest (`pytest -v`):** Verified cleanly across models, Argon2id, privilege escalation prevention, CSRF, user isolation, magic-byte/EXIF upload stripping, zero-Flask-in-`ai/` rule, DEMO MODE UI/PDF banners, side-by-side comparison, Admin CRUD, honest benchmark computation, and Phase 8A Triplet split/rebuild checks.
 
 ---
 

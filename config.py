@@ -49,6 +49,8 @@ class BaseConfig:
     # AI Pipeline configuration
     YOLO_WEIGHTS_PATH = os.environ.get("YOLO_WEIGHTS_PATH", "data/weights/yolov8_logo.pt")
     CLIP_MODEL_NAME = os.environ.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")
+    EMBEDDING_ENCODER_MODE = os.environ.get("EMBEDDING_ENCODER_MODE", "baseline")  # baseline | fine_tuned
+    SIAMESE_WEIGHTS_PATH = os.environ.get("SIAMESE_WEIGHTS_PATH", "data/weights/siamese_triplet.pt")
     USE_PRETRAINED_ENCODER = os.environ.get("USE_PRETRAINED_ENCODER", "1") == "1"
     USE_EASYOCR = os.environ.get("USE_EASYOCR", "1") == "1"
     BRAND_ID_THRESHOLD = float(os.environ.get("BRAND_ID_THRESHOLD", "0.45"))
@@ -83,6 +85,7 @@ class TestingConfig(BaseConfig):
     # Keep unit/integration tests deterministic offline without downloading HF/EasyOCR weights
     USE_PRETRAINED_ENCODER = False
     USE_EASYOCR = False
+    EMBEDDING_ENCODER_MODE = "baseline"
 
 
 class ProductionConfig(BaseConfig):

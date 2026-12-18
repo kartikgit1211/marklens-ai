@@ -82,10 +82,28 @@ docker run -p 5000:5000 -e SECRET_KEY=change-me -e DATABASE_URL=sqlite:////app/i
 | `DATABASE_URL` | Optional SQLAlchemy DB connection URI (defaults to `instance/marklens.db`) | SQLite in `instance/` |
 | `YOLO_WEIGHTS_PATH` | Path to trained 1-class logo detector `.pt` file | `data/weights/yolov8_logo.pt` |
 | `USE_PRETRAINED_ENCODER` | `1` for CLIP ViT-B/32, `0` for deterministic offline descriptor | `1` |
+| `EMBEDDING_ENCODER_MODE` | Stage B encoder selector (`baseline` default or `fine_tuned` Phase 8A) | `baseline` |
+| `SIAMESE_WEIGHTS_PATH` | Checkpoint path for Phase 8A Triplet-trained Siamese encoder | `data/weights/siamese_triplet.pt` |
 | `USE_EASYOCR` | `1` to enable EasyOCR + Tesseract fallback | `1` |
 | `SIMILARITY_WEIGHT_VISUAL` | Weight for embedding cosine similarity | `0.55` |
 | `SIMILARITY_WEIGHT_TEXT` | Weight for fuzzy + phonetic OCR similarity | `0.30` |
 | `SIMILARITY_WEIGHT_CLASS` | Weight for Nice-class overlap | `0.15` |
+
+---
+
+## Reproducing Benchmarks & Phase 8A Experiment
+
+```powershell
+# Baseline retrieval & robustness benchmark (writes docs/BENCHMARK_RESULTS.json)
+python -m scripts.run_benchmarks
+
+# Phase 8A: Triplet-loss Siamese training + baseline vs. fine-tuned comparison
+python -m training.train_contrastive --epochs 22 --seed 42
+python -m evaluation.eval_contrastive
+
+# Rebuild cached trademark vectors + FAISS/NumPy index after switching encoder mode
+python -m scripts.build_index --encoder-mode fine_tuned
+```
 
 ---
 
@@ -95,6 +113,6 @@ docker run -p 5000:5000 -e SECRET_KEY=change-me -e DATABASE_URL=sqlite:////app/i
 - `docs/AI_PIPELINE.md` — Two-stage pipeline, weights, thresholding, DEMO MODE
 - `docs/DATASETS.md` — Public dataset licensing ledger (`verify before use`)
 - `docs/DATABASE_DESIGN.md` — Schema & ER diagram
-- `docs/EVALUATION_PLAN.md` & `docs/BENCHMARK_RESULTS.json` — Real measured metrics
+- `docs/EVALUATION_PLAN.md`, `docs/BENCHMARK_RESULTS.json` & `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json` — Real measured metrics
 - `docs/TESTING_STRATEGY.md` — Test categories & CI checks
 - `docs/PROJECT_REPORT.md` — Complete academic project report, diagrams & 30 Viva Q&As

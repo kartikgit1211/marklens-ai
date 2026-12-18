@@ -17,6 +17,8 @@ def compute_retrieval_metrics(
     gallery_items: list[tuple[int, str, np.ndarray]],
     query_items: list[tuple[str, np.ndarray]],
     use_pretrained: bool = False,
+    encoder_mode: str = "baseline",
+    siamese_weights_path: str | Path = "data/weights/siamese_triplet.pt",
 ) -> dict:
     """
     Compute Recall@1, Recall@5, Recall@10, mAP, and CPU query latency.
@@ -30,7 +32,12 @@ def compute_retrieval_metrics(
     gallery_ids: list[int] = []
 
     for gid, brand, img in gallery_items:
-        vec, encoder_tag = encode_logo_image(img, use_pretrained=use_pretrained)
+        vec, encoder_tag = encode_logo_image(
+            img,
+            use_pretrained=use_pretrained,
+            encoder_mode=encoder_mode,
+            siamese_weights_path=siamese_weights_path,
+        )
         gallery_vecs.append(vec)
         gallery_ids.append(gid)
         id_to_brand[gid] = brand
@@ -43,7 +50,12 @@ def compute_retrieval_metrics(
 
     for q_brand, q_img in query_items:
         qt0 = time.perf_counter()
-        q_vec, _ = encode_logo_image(q_img, use_pretrained=use_pretrained)
+        q_vec, _ = encode_logo_image(
+            q_img,
+            use_pretrained=use_pretrained,
+            encoder_mode=encoder_mode,
+            siamese_weights_path=siamese_weights_path,
+        )
         hits = index.search_top_k(q_vec, k=min(10, len(gallery_ids)))
         q_latencies_ms.append((time.perf_counter() - qt0) * 1000.0)
 
