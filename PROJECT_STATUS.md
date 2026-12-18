@@ -24,9 +24,9 @@
 ## Phase 8 Stretch Modules (Sub-Phase Approval-Gated)
 | Sub-Phase | Status | Summary & Verified Notes |
 |---|---|---|
-| Phase 8A: Contrastive / Siamese Fine-Tuning | **COMPLETED (Awaiting Approval)** | `SiameseLogoEncoder` (`ai/embeddings/siamese.py`) trained with batch-hard `TripletMarginLoss(margin=0.25)` on `18` train / `6` val brand-disjoint synthetic marks (`training/train_contrastive.py`, `40.37 s` CPU); comparative evaluation (`evaluation/eval_contrastive.py`) saved to `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json`. Overall held-out R@1 improved `0.50 -> 1.00`, rotation improved `0.10 -> 1.00`, **but `color_hue_shift` regressed `0.90 -> 0.30`** — therefore `baseline` remains default in `config.py`. |
-| Phase 8B: Live Webcam Detection | **Pending (Next upon approval)** | Browser `getUserMedia`, throttled frame capture, per-user rate limit & drop-frame policy |
-| Phase 8C: Non-Latin Script OCR | **Pending (After 8B approval)** | Devanagari (Hindi/Marathi) OCR, labelled multi-script test set, character/word accuracy |
+| Phase 8A: Contrastive / Siamese Fine-Tuning | **COMPLETED (Approved)** | `SiameseLogoEncoder` (`ai/embeddings/siamese.py`) trained with batch-hard `TripletMarginLoss(margin=0.25)` on `18` train / `6` val brand-disjoint synthetic marks (`training/train_contrastive.py`, `40.37 s` CPU); comparative evaluation (`evaluation/eval_contrastive.py`) saved to `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json`. Overall held-out R@1 improved `0.50 -> 1.00`, rotation improved `0.10 -> 1.00`, **but `color_hue_shift` regressed `0.90 -> 0.30`** — therefore `baseline` remains default in `config.py`. |
+| Phase 8B: Live Webcam Detection | **COMPLETED (Awaiting Approval)** | Browser `getUserMedia` + throttled `2–5` FPS capture (`/webcam/`, `webcam.js`), ephemeral memory-only decoding (`webcam_service.py`), max frame size (`1 MB`), per-user rate limit (`240/min`), single in-flight drop-frame lock, live Canvas boxes, Stop button + active indicator, and explicit **Save analysis** (`/webcam/save`). End-to-end 20-frame benchmark (`evaluation/eval_webcam.py`): `10.38 ms` mean (`11.67 ms` p95, `96.3` max FPS). |
+| Phase 8C: Non-Latin Script OCR | **Pending (Next upon approval)** | Devanagari (Hindi/Marathi) OCR, labelled multi-script test set, character/word accuracy |
 
 ## Deferred / Remaining Known Limitations
 - No NVIDIA GPU is present locally and no external logo dataset has been downloaded yet, so Stage A detection operates in clearly labelled **DEMO MODE** (`data/weights/yolov8_logo.pt` absent; `mAP` reported as `null`).

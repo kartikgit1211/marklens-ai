@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Live Webcam Detection{% endblock %}
+{% block content %}
+<div class="disclaimer-strip mb-4 d-flex align-items-center gap-2" role="note">
+  <i class="bi bi-shield-exclamation fs-5"></i>
+  <div>{{ legal_disclaimer }} Webcam frames are processed in memory and are <strong>not stored</strong> unless you press <strong>Save analysis</strong>.</div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Live Webcam Logo Detection</h1>
+    <p class="text-muted-ml small mb-0">
+      Throttled frame capture (2&ndash;5 FPS), single in-flight drop-frame protection, max {{ max_frame_kb }} KB/frame.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span id="cameraStatusBadge" class="badge text-bg-secondary px-3 py-2">
+      <i class="bi bi-camera-video-off me-1"></i> CAMERA IDLE
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <div class="ml-card panel-detection">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-info fw-semibold" id="startCameraBtn">
+            <i class="bi bi-play-fill me-1"></i> Start Camera
+          </button>
+          <button type="button" class="btn btn-outline-danger d-none" id="stopCameraBtn">
+            <i class="bi bi-stop-circle-fill me-1"></i> Stop Camera
+          </button>
+          <button type="button" class="btn btn-primary d-none" style="background: var(--accent-violet-deep); border-color: var(--accent-violet-deep);" id="saveWebcamBtn">
+            <i class="bi bi-bookmark-check me-1"></i> Save analysis
+          </button>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 small">
+          <label for="fpsSelect" class="text-muted-ml">Capture Rate:</label>
+          <select id="fpsSelect" class="form-select form-select-sm" style="width: 110px;">
+            <option value="2">2 FPS</option>
+            <option value="3" selected>3 FPS</option>
+            <option value="4">4 FPS</option>
+            <option value="5">5 FPS</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="webcamErrorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+      <div class="position-relative rounded-3 overflow-hidden border border-secondary border-opacity-50 bg-dark" style="min-height: 340px;">
+        <video id="webcamVideo" autoplay playsinline muted class="w-100 d-block" style="max-height: 480px; object-fit: contain;"></video>
+        <canvas id="webcamOverlayCanvas" class="position-absolute top-0 start-0 w-100 h-100" style="pointer-events: none;"></canvas>
+        <div id="webcamPlaceholder" class="position-absolute top-50 start-50 translate-middle text-center text-muted-ml">
+          <i class="bi bi-camera-video display-4 d-block mb-2"></i>
+          <div>Click <strong>Start Camera</strong> to grant browser camera access cleanly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="ml-card panel-matches mb-4">
+      <h2 class="h5 mb-3">Live Telemetry</h2>
+      <div class="row g-2 text-center mb-3">
+        <div class="col-4">
+          <div class="p-2 rounded-3" style="background: var(--bg-elevated);">
+            <div class="small text-muted-ml">Latency</div>
+            <div class="fw-bold text-info fs-5" id="telemetryLatency">-- ms</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded-3" style="background: var(--bg-elevated);">
+            <div class="small text-muted-ml">Effective FPS</div>
+            <div class="fw-bold text-white fs-5" id="telemetryFps">0.0</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="p-2 rounded-3" style="background: var(--bg-elevated);">
+            <div class="small text-muted-ml">Dropped</div>
+            <div class="fw-bold text-warning fs-5" id="telemetryDropped">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="small text-muted-ml">
+        Frames are downscaled client-side (&le;640 px wide) before upload. Overlapping requests are dropped automatically if inference lags behind capture.
+      </div>
+    </div>
+
+    <div class="ml-card">
+      <h2 class="h5 mb-3">Detected Marks (Latest Frame)</h2>
+      <div id="webcamDetectionsList" class="small text-muted-ml">
+        No active frames analyzed yet.
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="hidden" id="webcamCsrfToken" value="{{ csrf_token() }}">
+<input type="hidden" id="webcamDetectUrl" value="{{ url_for('webcam.detect_frame') }}">
+<input type="hidden" id="webcamSaveUrl" value="{{ url_for('webcam.save_snapshot') }}">
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+{% endblock %}

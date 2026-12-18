@@ -46,6 +46,11 @@ class BaseConfig:
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024
     UPLOAD_RETENTION_DAYS = int(os.environ.get("UPLOAD_RETENTION_DAYS", "30"))
 
+    # Phase 8B Live Webcam limits (no persistence unless explicitly saved)
+    WEBCAM_MAX_FRAME_BYTES = int(os.environ.get("WEBCAM_MAX_FRAME_BYTES", str(1024 * 1024)))
+    WEBCAM_RATE_LIMIT = os.environ.get("WEBCAM_RATE_LIMIT", "240 per minute")
+    WEBCAM_MAX_DIMENSION = 960
+
     # AI Pipeline configuration
     YOLO_WEIGHTS_PATH = os.environ.get("YOLO_WEIGHTS_PATH", "data/weights/yolov8_logo.pt")
     CLIP_MODEL_NAME = os.environ.get("CLIP_MODEL_NAME", "openai/clip-vit-base-patch32")

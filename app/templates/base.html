@@ -37,6 +37,11 @@
           </a>
         </li>
         <li>
+          <a class="sidebar-link {% if request.blueprint == 'webcam' %}active{% endif %}" href="{{ url_for('webcam.live_page') }}">
+            <i class="bi bi-camera-video-fill"></i> Live Webcam
+          </a>
+        </li>
+        <li>
           <a class="sidebar-link {% if request.endpoint in ['main.results_list', 'main.results_detail'] %}active{% endif %}" href="{{ url_for('main.results_list') }}">
             <i class="bi bi-layers-fill"></i> Results
           </a>

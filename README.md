@@ -103,6 +103,8 @@ python -m evaluation.eval_contrastive
 
 # Rebuild cached trademark vectors + FAISS/NumPy index after switching encoder mode
 python -m scripts.build_index --encoder-mode fine_tuned
+# Phase 8B: Live webcam end-to-end latency benchmark (writes docs/WEBCAM_BENCHMARK_RESULTS.json)
+python -m evaluation.eval_webcam --frames 20
 ```
 
 ---
@@ -113,6 +115,6 @@ python -m scripts.build_index --encoder-mode fine_tuned
 - `docs/AI_PIPELINE.md` — Two-stage pipeline, weights, thresholding, DEMO MODE
 - `docs/DATASETS.md` — Public dataset licensing ledger (`verify before use`)
 - `docs/DATABASE_DESIGN.md` — Schema & ER diagram
-- `docs/EVALUATION_PLAN.md`, `docs/BENCHMARK_RESULTS.json` & `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json` — Real measured metrics
+- `docs/EVALUATION_PLAN.md`, `docs/BENCHMARK_RESULTS.json`, `docs/CONTRASTIVE_EXPERIMENT_RESULTS.json` & `docs/WEBCAM_BENCHMARK_RESULTS.json` — Real measured metrics
 - `docs/TESTING_STRATEGY.md` — Test categories & CI checks
 - `docs/PROJECT_REPORT.md` — Complete academic project report, diagrams & 30 Viva Q&As

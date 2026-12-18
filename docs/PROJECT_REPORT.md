@@ -228,7 +228,14 @@ sequenceDiagram
 
 **Honest Interpretation & Default Policy:** While Triplet fine-tuning resolved the baseline descriptor's `15°`/`45°` rotation weakness (`0.10 -> 1.00` R@1) cleanly, it regressed sharply on `color_hue_shift` (`0.90 -> 0.30` R@1) because raw RGB first-layer convolutions over-relied on synthetic training colour contrast despite mild `±30` training hue jitter, and training covered only `18` synthetic geometric brands rather than real trademark photography. Accordingly, **`EMBEDDING_ENCODER_MODE` keeps `baseline` as default** in `config.py`, while allowing switching to `fine_tuned` (with automatic FAISS/NumPy index rebuild via `scripts/build_index.py` or runtime marker check).
 
-### 12.5 Software Quality & Test Summary
+### 12.5 Phase 8B Stretch — Live Webcam Latency Benchmark
+*Measured via `python -m evaluation.eval_webcam --frames 20` (`640x480` downscaled JPEG frames, `10,295` bytes/frame, `DEMO MODE` contour detector + `baseline` 512-D visual retrieval on local CPU, saved in `docs/WEBCAM_BENCHMARK_RESULTS.json`):*
+- **Mean End-to-End Request Latency:** `10.38 ms` (`min = 9.00 ms`, `max = 12.24 ms`, **`p95 = 11.67 ms`**)
+- **Mean Server Inference Time:** `7.48 ms` per frame
+- **Achievable Server Throughput Ceiling:** `96.3 FPS` (comfortably exceeds throttled client capture rates of `2`–`5` FPS)
+- **Limitations:** Real-time frame detection evaluates visual Stage A + Stage B similarity without live OCR extraction per frame to avoid spiking CPU latency above `200 ms`; full OCR + Nice-class scoring runs when the user clicks **Save analysis**. Browser `getUserMedia` camera UI is tested visually/manually in browsers while Flask route guards, ephemeral non-persistence, rate limits, oversized frame `413` rejection, and single in-flight drop locks are covered automatically by `tests/test_webcam_8b.py`.
+
+### 12.6 Software Quality & Test Summary
 - **Ruff (`ruff check .`):** `0` errors across all source and test files.
 - **Pytest (`pytest -v`):** Verified cleanly across models, Argon2id, privilege escalation prevention, CSRF, user isolation, magic-byte/EXIF upload stripping, zero-Flask-in-`ai/` rule, DEMO MODE UI/PDF banners, side-by-side comparison, Admin CRUD, honest benchmark computation, and Phase 8A Triplet split/rebuild checks.
 

@@ -49,12 +49,14 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.routes.auth import auth_bp
     from app.routes.main import main_bp
     from app.routes.trademarks import trademarks_bp
+    from app.routes.webcam import webcam_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(trademarks_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(webcam_bp)
 
     @app.context_processor
     def inject_globals():

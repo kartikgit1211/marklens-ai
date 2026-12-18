@@ -1,0 +1,14 @@
+{
+  "evaluated_at": "2026-12-18T10:25:19.703142+00:00",
+  "frames_measured": 20,
+  "frame_resolution": "640x480",
+  "frame_bytes": 10295,
+  "encoder_mode": "baseline",
+  "demo_mode": true,
+  "mean_e2e_ms": 10.38,
+  "p95_e2e_ms": 11.67,
+  "min_e2e_ms": 9.0,
+  "max_e2e_ms": 12.24,
+  "mean_server_inference_ms": 7.48,
+  "achievable_max_fps": 96.3
+}
