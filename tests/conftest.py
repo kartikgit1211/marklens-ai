@@ -27,11 +27,11 @@ def app(tmp_path: Path):
         db.create_all()
 
         # Seed deterministic sample users
-        u1 = User(email="alice@test.local", full_name="Alice User", role="USER")
+        u1 = User(email="alice@example.com", full_name="Alice User", role="USER")
         u1.set_password("Password123!")
-        u2 = User(email="bob@test.local", full_name="Bob User", role="USER")
+        u2 = User(email="bob@example.com", full_name="Bob User", role="USER")
         u2.set_password("Password123!")
-        admin = User(email="admin@test.local", full_name="Admin User", role="ADMIN")
+        admin = User(email="admin@example.com", full_name="Admin User", role="ADMIN")
         admin.set_password("AdminPass123!")
         db.session.add_all([u1, u2, admin])
 

@@ -166,7 +166,7 @@ sequenceDiagram
 ## 11. Two-Stage AI Pipeline Details
 
 1. **Stage A (`ai/detection/detector.py`):** If `data/weights/yolov8_logo.pt` exists, runs Ultralytics YOLOv8 predicting single class `"logo"`. Otherwise executes an explicit `DEMO MODE` OpenCV adaptive-threshold + morphological contour region proposal (`is_demo_output=True`), falling back cleanly to the padded full image if no contour exceeds 2% area.
-2. **Stage B Visual (`ai/embeddings/encoder.py` & `index.py`):** Uses `openai/clip-vit-base-patch32` (when `USE_PRETRAINED_ENCODER=1` and weights are cached/available) or a deterministic 512-D spatial-color-Sobel descriptor (`fallback_descriptor_v1`). `TrademarkVectorIndex` uses `faiss.IndexFlatIP` on Linux/macOS and normalized matrix multiplication on Windows to avoid OpenMP/torch DLL collisions. Queries scoring below `BRAND_ID_THRESHOLD = 0.45` return `"Unknown brand"`.
+2. **Stage B Visual (`ai/embeddings/encoder.py` & `index.py`):** Uses `openai/clip-vit-base-patch32` (when `USE_PRETRAINED_ENCODER=1` and weights are cached/available) or a deterministic 512-D spatial-color-Sobel descriptor (`descriptor:hsv_sobel_512d`). `TrademarkVectorIndex` uses `faiss.IndexFlatIP` on Linux/macOS and normalized matrix multiplication on Windows to avoid OpenMP/torch DLL collisions. Queries scoring below `BRAND_ID_THRESHOLD = 0.45` return `"Unknown brand"`.
 3. **Text & Phonetic (`ai/ocr/text_matcher.py`):** Uses EasyOCR (or `pytesseract` fallback) to read stylized characters inside each crop, then scores `0.65 * fuzz.token_set_ratio + 0.35 * metaphone_similarity`.
 4. **Composite Score (`ai/scoring/scorer.py`):** Re-normalises active signal weights (`0.55` visual, `0.30` text when OCR non-empty, `0.15` Nice-class Jaccard overlap when category/classes provided), computes `imagehash.phash` Hamming distance (`<= 6` flags `is_duplicate_flag=True`), and maps final scores to `Low (< 40%)`, `Moderate (40-70%)`, and `High (> 70%)`.
 
@@ -174,9 +174,36 @@ sequenceDiagram
 
 ## 12. Empirical Evaluation Results & Performance Notes
 
-*Measured locally on CPU after database seeding (`docs/BENCHMARK_RESULTS.json` & `pytest` output).*
+*Measured locally on CPU (12 cores, no NVIDIA GPU) via `python -m scripts.run_benchmarks`, persisted in `docs/BENCHMARK_RESULTS.json` (`2026-12-18T09:12:03Z`, total wall time `2.776 s`).*
 
-> Pending benchmark injection immediately following execution of `scripts/run_benchmarks.py` and `pytest -v`.
+### 12.1 Stage A — Object Detection Status
+- **Status:** `model_not_trained` (`data/weights/yolov8_logo.pt` not present locally; no NVIDIA GPU available to train on a public logo dataset locally).
+- **Reported Metrics:** `mAP@0.5 = null`, `mAP@0.5:0.95 = null` (never fabricated). Runtime transparently operates in **DEMO MODE (contour fallback)**.
+
+### 12.2 Stage B — Retrieval Benchmark (Offline Synthetic Gallery + Perturbed Queries)
+- **Scope (`benchmark_scope`):** `SYNTHETIC_SAMPLE_GALLERY_PERTURBED_QUERIES` (`gallery_size = 10` SAMPLE geometric marks, `query_count = 20` perturbed queries combining JPEG q75 re-encoding and `15°` rotation).
+- **Encoder Measured:** `descriptor:hsv_sobel_512d` (`512-D float32`, index size `20,480` bytes for 10 trademarks).
+- **Recall@1:** `0.50` (`50.0%`) | **Recall@5:** `0.65` (`65.0%`) | **Recall@10:** `1.00` (`100.0%`) | **mAP:** `0.6144`
+- **Mean CPU Query Latency:** `12.85 ms` (`total_eval_s = 0.375 s`)
+
+### 12.3 Phase 7 — Robustness Suite (Per-Transformation Metrics, `descriptor:hsv_sobel_512d`)
+
+| Perturbation | Recall@1 | Recall@5 | mAP | Mean Query Time (ms) |
+|---|---|---|---|---|
+| `duplicate_jpeg_q75` | `0.90` | `1.00` | `0.9500` | `13.37` |
+| `gaussian_blur_5x5` | `0.90` | `1.00` | `0.9500` | `13.05` |
+| `gaussian_blur_11x11` | `0.90` | `1.00` | `0.9500` | `12.80` |
+| `color_hue_shift` | `0.90` | `1.00` | `0.9500` | `12.10` |
+| `partial_crop_70pct` | `0.80` | `1.00` | `0.8833` | `14.01` |
+| `partial_crop_50pct` | `0.60` | `1.00` | `0.7583` | `11.77` |
+| `rotate_15deg` | `0.10` | `0.30` | `0.2788` | `14.78` |
+| `rotate_45deg` | `0.10` | `0.30` | `0.2869` | `13.39` |
+
+**Failure Insight:** The lightweight 512-D spatial-luminance + Sobel-angle fallback descriptor is strongly resilient to JPEG compression, heavy blur, and color shift (`90%` R@1 / `100%` R@5), degrades moderately on `50%` central crop (`60%` R@1), and degrades sharply under out-of-plane rotation (`10%` R@1 at `15°`/`45°`) because spatial grid patches and quantized gradient angles are not rotation-invariant. Enabling pretrained `CLIP ViT-B/32` (`USE_PRETRAINED_ENCODER=1`) mitigates geometric orientation sensitivity cleanly at higher compute cost.
+
+### 12.4 Software Quality & Test Summary
+- **Ruff (`ruff check .`):** `0` errors across all source and test files.
+- **Pytest (`pytest -v`):** `19 passed in 25.97s` covering models, Argon2id, privilege escalation prevention, CSRF, user isolation, magic-byte/EXIF upload stripping, zero-Flask-in-`ai/` rule, DEMO MODE UI/PDF banners, side-by-side comparison, Admin CRUD, and honest benchmark computation.
 
 ---
 

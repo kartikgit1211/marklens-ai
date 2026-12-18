@@ -57,8 +57,8 @@ python run.py
 Open `http://127.0.0.1:5000` in your browser.
 
 ### Seeded Demo Accounts (Local / Academic Demo Only)
-- **Standard User:** `demo.user@marklens.local` / `DemoUser123!`
-- **Administrator:** `demo.admin@marklens.local` / `DemoAdmin123!`
+- **Standard User:** `demo.user@marklens.ai` / `DemoUser123!`
+- **Administrator:** `demo.admin@marklens.ai` / `DemoAdmin123!`
 
 All seeded trademark records (`SAMPLE-TM-0001` through `SAMPLE-TM-0010`) use synthetic geometric placeholder shapes (`is_sample=True`) and synthetic registration numbers.
 
@@ -68,7 +68,7 @@ All seeded trademark records (`SAMPLE-TM-0001` through `SAMPLE-TM-0010`) use syn
 
 ```bash
 docker build -t marklens-ai .
-docker run -p 5000:5000 -e SECRET_KEY=change-me -e DATABASE_URL=sqlite:///instance/marklens.db marklens-ai
+docker run -p 5000:5000 -e SECRET_KEY=change-me -e DATABASE_URL=sqlite:////app/instance/marklens.db marklens-ai
 ```
 
 ---
@@ -79,7 +79,7 @@ docker run -p 5000:5000 -e SECRET_KEY=change-me -e DATABASE_URL=sqlite:///instan
 |---|---|---|
 | `FLASK_ENV` | `development`, `testing`, or `production` | `development` |
 | `SECRET_KEY` | Flask session & CSRF signing key | dev fallback (required in prod) |
-| `DATABASE_URL` | SQLAlchemy DB connection URI | `sqlite:///instance/marklens.db` |
+| `DATABASE_URL` | Optional SQLAlchemy DB connection URI (defaults to `instance/marklens.db`) | SQLite in `instance/` |
 | `YOLO_WEIGHTS_PATH` | Path to trained 1-class logo detector `.pt` file | `data/weights/yolov8_logo.pt` |
 | `USE_PRETRAINED_ENCODER` | `1` for CLIP ViT-B/32, `0` for deterministic offline descriptor | `1` |
 | `USE_EASYOCR` | `1` to enable EasyOCR + Tesseract fallback | `1` |

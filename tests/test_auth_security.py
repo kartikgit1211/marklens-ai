@@ -15,7 +15,7 @@ def test_register_forces_user_role_even_if_tampered(client, app):
         "/auth/register",
         data={
             "full_name": "Mallory Attacker",
-            "email": "mallory@test.local",
+            "email": "mallory@example.com",
             "password": "Password123!",
             "confirm_password": "Password123!",
             "role": "ADMIN",  # Attempt privilege escalation
@@ -25,19 +25,19 @@ def test_register_forces_user_role_even_if_tampered(client, app):
     )
     assert post.status_code == 302
     with app.app_context():
-        u = User.query.filter_by(email="mallory@test.local").first()
+        u = User.query.filter_by(email="mallory@example.com").first()
         assert u is not None
         assert u.role == "USER"
 
 
 def test_csrf_protection_enforced(client):
-    resp = client.post("/auth/login", data={"email": "alice@test.local", "password": "Password123!"})
+    resp = client.post("/auth/login", data={"email": "alice@example.com", "password": "Password123!"})
     assert resp.status_code == 400
 
 
 def test_user_isolation_prevents_viewing_other_users_upload(client, app):
     # Alice uploads an image
-    login_as(client, "alice@test.local", "Password123!")
+    login_as(client, "alice@example.com", "Password123!")
     up_page = client.get("/upload")
     csrf = extract_csrf(up_page.data)
     png_bytes = make_synthetic_logo_png_bytes()
@@ -54,7 +54,7 @@ def test_user_isolation_prevents_viewing_other_users_upload(client, app):
     assert resp.status_code == 302
 
     with app.app_context():
-        alice = User.query.filter_by(email="alice@test.local").first()
+        alice = User.query.filter_by(email="alice@example.com").first()
         upload = UploadedImage.query.filter_by(user_id=alice.id).first()
         assert upload is not None
         upload_id = upload.id
@@ -63,7 +63,7 @@ def test_user_isolation_prevents_viewing_other_users_upload(client, app):
     # Sign out Alice and sign in as Bob
     out_csrf = extract_csrf(client.get("/dashboard").data)
     client.post("/auth/logout", data={"csrf_token": out_csrf})
-    login_as(client, "bob@test.local", "Password123!")
+    login_as(client, "bob@example.com", "Password123!")
 
     # Bob must get 403 on Alice's results, file, crop, PDF, and delete
     assert client.get(f"/results/{upload_id}").status_code == 403
@@ -75,7 +75,7 @@ def test_user_isolation_prevents_viewing_other_users_upload(client, app):
 
 
 def test_non_admin_denied_admin_panel(client):
-    login_as(client, "alice@test.local", "Password123!")
+    login_as(client, "alice@example.com", "Password123!")
     assert client.get("/admin/").status_code == 403
     assert client.get("/admin/trademarks/new").status_code == 403
 

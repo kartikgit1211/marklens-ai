@@ -48,7 +48,7 @@ def test_encoder_and_vector_index_retrieval():
     va, mode = encode_logo_image(img_a, use_pretrained=False)
     vb, _ = encode_logo_image(img_b, use_pretrained=False)
     assert va.shape == (EMBEDDING_DIM,)
-    assert mode == "fallback_descriptor_v1"
+    assert mode == "descriptor:hsv_sobel_512d"
     assert abs(float(np.linalg.norm(va)) - 1.0) < 1e-4
 
     idx = TrademarkVectorIndex([10, 20], np.stack([va, vb], axis=0))

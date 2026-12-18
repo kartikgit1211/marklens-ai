@@ -9,7 +9,7 @@ from tests.conftest import extract_csrf, login_as, make_synthetic_logo_png_bytes
 
 
 def test_full_upload_results_compare_pdf_and_analytics_flow(client, app):
-    login_as(client, "alice@test.local", "Password123!")
+    login_as(client, "alice@example.com", "Password123!")
 
     # Dashboard shows Demo mode banner
     dash = client.get("/dashboard")
@@ -63,7 +63,7 @@ def test_full_upload_results_compare_pdf_and_analytics_flow(client, app):
 
 
 def test_admin_trademark_crud_and_audit_trail(client, app):
-    login_as(client, "admin@test.local", "AdminPass123!")
+    login_as(client, "admin@example.com", "AdminPass123!")
 
     # Create trademark
     form_page = client.get("/admin/trademarks/new")

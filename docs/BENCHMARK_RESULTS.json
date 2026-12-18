@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-18T09:12:03.857183+00:00",
+  "benchmark_wall_s": 2.776,
+  "detection": {
+    "status": "model_not_trained",
+    "message": "Weights 'data\\weights\\yolov8_logo.pt' not found; running in DEMO MODE without fabricated mAP.",
+    "mAP50": null,
+    "mAP50_95": null
+  },
+  "retrieval": {
+    "evaluated_at": "2026-12-18T09:12:03.857183+00:00",
+    "encoder": "descriptor:hsv_sobel_512d",
+    "gallery_size": 10,
+    "query_count": 20,
+    "recall_at_1": 0.5,
+    "recall_at_5": 0.65,
+    "recall_at_10": 1.0,
+    "mAP": 0.6144,
+    "mean_query_ms": 12.85,
+    "total_eval_s": 0.375,
+    "benchmark_scope": "SYNTHETIC_SAMPLE_GALLERY_PERTURBED_QUERIES",
+    "embedding_index_bytes": 20480
+  },
+  "robustness": {
+    "duplicate_jpeg_q75": {
+      "recall_at_1": 0.9,
+      "recall_at_5": 1.0,
+      "mAP": 0.95,
+      "mean_query_ms": 13.37
+    },
+    "rotate_15deg": {
+      "recall_at_1": 0.1,
+      "recall_at_5": 0.3,
+      "mAP": 0.2788,
+      "mean_query_ms": 14.78
+    },
+    "rotate_45deg": {
+      "recall_at_1": 0.1,
+      "recall_at_5": 0.3,
+      "mAP": 0.2869,
+      "mean_query_ms": 13.39
+    },
+    "gaussian_blur_5x5": {
+      "recall_at_1": 0.9,
+      "recall_at_5": 1.0,
+      "mAP": 0.95,
+      "mean_query_ms": 13.05
+    },
+    "gaussian_blur_11x11": {
+      "recall_at_1": 0.9,
+      "recall_at_5": 1.0,
+      "mAP": 0.95,
+      "mean_query_ms": 12.8
+    },
+    "partial_crop_70pct": {
+      "recall_at_1": 0.8,
+      "recall_at_5": 1.0,
+      "mAP": 0.8833,
+      "mean_query_ms": 14.01
+    },
+    "partial_crop_50pct": {
+      "recall_at_1": 0.6,
+      "recall_at_5": 1.0,
+      "mAP": 0.7583,
+      "mean_query_ms": 11.77
+    },
+    "color_hue_shift": {
+      "recall_at_1": 0.9,
+      "recall_at_5": 1.0,
+      "mAP": 0.95,
+      "mean_query_ms": 12.1
+    }
+  }
+}

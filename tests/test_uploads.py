@@ -14,7 +14,7 @@ from tests.conftest import extract_csrf, login_as, make_synthetic_logo_png_bytes
 
 
 def test_rejects_wrong_extension_and_spoofed_png(client):
-    login_as(client, "alice@test.local", "Password123!")
+    login_as(client, "alice@example.com", "Password123!")
     csrf = extract_csrf(client.get("/upload").data)
 
     # Disallowed extension
@@ -38,7 +38,7 @@ def test_rejects_wrong_extension_and_spoofed_png(client):
 
 
 def test_strips_exif_metadata_from_jpeg_upload(client, app):
-    login_as(client, "alice@test.local", "Password123!")
+    login_as(client, "alice@example.com", "Password123!")
     csrf = extract_csrf(client.get("/upload").data)
 
     # Create JPEG containing synthetic EXIF artist tag

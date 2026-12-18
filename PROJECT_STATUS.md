@@ -1,24 +1,29 @@
 # MARKLENS AI — Project Status
 
-**Current Stage:** Planning Complete (Awaiting Explicit Approval to Begin Phase 1)  
+**Current Stage:** Core, Extended, Deployment & Documentation Complete (Phases 1–7, 9, 10)  
 **Target Directory:** `c:\Users\Kartik\.gemini\marklens-ai`  
 **Last Updated:** 2026-12-18
 
 ---
 
-## Workspace & Environment Inspection
-- Workspace root `c:\Users\Kartik\.gemini` inspected; `marklens-ai/` created with planning documentation only (zero application code written).
-- Local runtime observed: `Python 3.12.4`, `12` CPU cores, **no NVIDIA GPU (`nvidia-smi` not detected)**; `git.exe` and `gh.exe` present.
+## Completed Phases
 
-## Completed (Planning Step)
-- [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) — Mermaid system diagram, `app/` vs `ai/` separation, repo structure.
-- [docs/AI_PIPELINE.md](docs/AI_PIPELINE.md) — Two-stage YOLOv8 + CLIP/DINOv2 + FAISS + OCR/Nice-class pipeline & licence notes.
-- [docs/DATASETS.md](docs/DATASETS.md) — Candidate public datasets (`LogoDet-3K`, `FlickrLogos-32`, `OpenLogo`, `Logo-2K+`, `METU`) marked *verify before use*.
-- [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — 7-table schema, constraints, indexes, and Mermaid ER diagram.
-- [docs/EVALUATION_PLAN.md](docs/EVALUATION_PLAN.md) — Detection `mAP`, retrieval `Recall@k`/`mAP`, leakage-free splits, robustness plan.
-- [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) — `pytest` + `Ruff` unit, security, upload, and AI contract tests.
-- [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) — Feasibility, security plan, phased roadmap (Phases 1–10), risks, and assumptions.
+| Phase | Scope Tier | Summary & Verified Status |
+|---|---|---|
+| Planning (Section 12) | Required | `SYSTEM_ARCHITECTURE.md`, `AI_PIPELINE.md`, `DATASETS.md`, `DATABASE_DESIGN.md`, `EVALUATION_PLAN.md`, `TESTING_STRATEGY.md`, `DEVELOPMENT_ROADMAP.md` |
+| Phase 1: Foundation & Database | CORE | `users` (role `USER`/`ADMIN`), `trademarks`, `uploaded_images`, `detection_results`, `similarity_results`, `detection_history`, `audit_log`; Alembic migration `a115f7dfc634`; 10 seeded `SAMPLE` trademarks & demo accounts |
+| Phase 2: Auth, Security & Upload | CORE | Argon2id hashing, Flask-WTF CSRF, Flask-Limiter, owner-or-ADMIN isolation, magic-byte + Pillow re-encode EXIF stripping, `instance/` isolation, retention cleanup |
+| Phase 3: Logo Detection | CORE | `ai/detection/detector.py` (1-class `"logo"` YOLOv8 wrapper + transparent OpenCV **DEMO MODE** contour fallback); `training/train_yolo.py`; `evaluation/eval_detection.py` (`model_not_trained`, zero fabricated mAP) |
+| Phase 4: Embeddings & Similarity | CORE | `ai/embeddings/encoder.py` (512-D CLIP / offline descriptor), `index.py` (FAISS on Linux / NumPy cosine on Windows), `"Unknown brand"` (`0.45` threshold), real `Recall@k` benchmark (`docs/BENCHMARK_RESULTS.json`) |
+| Phase 5: Results, Compare & PDF | CORE | Section 8 dark-theme Bootstrap 5 UI (`#0B1020`, `#121A33`, cyan/pink panel borders, light-theme toggle), Canvas boxes, opacity blend slider, ReportLab PDF export with disclaimer & DEMO MODE notice |
+| Phase 6: Text, Class & Analytics | EXTENDED | `ai/ocr/text_matcher.py` (EasyOCR/Tesseract + `rapidfuzz` + Metaphone), WIPO Nice classes (`1`–`45`), Chart.js analytics dashboard, Admin trademark CRUD + user toggle + audit viewer |
+| Phase 7: Robustness | EXTENDED | `evaluation/eval_robustness.py` across 8 perturbations (`jpeg_q75`, `blur 5x5/11x11`, `crop 70%/50%`, `color_hue_shift`, `rotate 15°/45°`) persisted to `docs/BENCHMARK_RESULTS.json` |
+| Phase 9: Quality & Deployment | CORE | `pytest` (19/19 passed), `ruff check .` (0 errors), `Dockerfile`, `.github/workflows/ci.yml` |
+| Phase 10: Documentation | CORE | `README.md` (with AGPL-3.0 YOLOv8 & clean-checkout guide), `docs/PROJECT_REPORT.md` (diagrams, evaluation, security, 30 viva Q&As) |
 
-## Pending
-- **Approval Gate:** Waiting for user approval to begin **Phase 1: Foundation and Database**.
-- Phases 1 through 10 implementation.
+## Deferred (Stretch — Requires GPU / Explicit Scope)
+- Phase 8 Stretch: browser `getUserMedia` webcam streaming, contrastive Siamese fine-tuning, Indian regional script OCR.
+
+## Known Honest Limitations
+- No NVIDIA GPU is present locally and no external logo dataset has been downloaded yet, so Stage A detection operates in clearly labelled **DEMO MODE** (`data/weights/yolov8_logo.pt` absent; `mAP` reported as `null`).
+- Offline baseline visual descriptor (`descriptor:hsv_sobel_512d`) achieves `90%` R@1 on blur/JPEG/hue-shift perturbations but `10%` R@1 under `15°`/`45°` rotations due to fixed grid/orientation bins.
